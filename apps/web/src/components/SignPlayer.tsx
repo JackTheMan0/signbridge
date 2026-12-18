@@ -46,6 +46,21 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
     setLoaded((l) => (l[s] === gloss ? l : l.map((g, n) => (n === s ? gloss : g))));
   const video0 = useRef<HTMLVideoElement>(null);
   const video1 = useRef<HTMLVideoElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  const buttonClickAt = useRef(-1e9); // a double-click that starts on Replay or ⛶ is not a fullscreen toggle
+  const canFull = typeof document !== "undefined" && document.fullscreenEnabled;
+
+  // Fullscreen for the room: the ⛶ button or a double-click on the clip area toggles it; Esc exits.
+  useEffect(() => {
+    const sync = () => setFull(!!root.current && document.fullscreenElement === root.current);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  const toggleFull = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else root.current?.requestFullscreen().catch(() => {});
+  };
   const videos = [video0, video1];
 
   // New sentence: start from the top in the same render, so no effect runs on a stale index.
@@ -111,8 +126,15 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   const letter = shownLetters[shownK];
 
   return (
-    <div className={`sign-player ${who}`}>
-      <div className="screen">
+    <div className={`sign-player ${who}`} ref={root}>
+      <div
+        className="screen"
+        onMouseDown={(e) => e.detail > 1 && e.preventDefault()} // no text selection on double-click
+        onClickCapture={(e) => {
+          if ((e.target as HTMLElement).closest("button")) buttonClickAt.current = e.timeStamp;
+        }}
+        onDoubleClick={(e) => canFull && e.timeStamp - buttonClickAt.current > 600 && toggleFull()}
+      >
         {videos.map((ref, s) => {
           const gloss = slotGloss(s);
           return (
@@ -171,6 +193,18 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
             }}
           >
             ↻ Replay
+          </button>
+        )}
+
+        {canFull && (
+          <button
+            className="fullscreen"
+            type="button"
+            onClick={toggleFull}
+            aria-label={full ? "Exit fullscreen" : "Fullscreen"}
+            title={full ? "Exit fullscreen (Esc)" : "Fullscreen (or double-click)"}
+          >
+            ⛶
           </button>
         )}
       </div>
