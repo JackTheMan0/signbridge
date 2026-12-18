@@ -107,32 +107,45 @@ hear the same sentence.
 | Percept-1 never joins | `LIVEKIT_URL` not reachable, or the worker is not running in `dev` mode |
 | Old behaviour after pulling `main` | The API was not restarted |
 
-## Demo script (2 minutes)
+## Demo script (2 minutes): calling the doctor
 
-Two people: the **presenter** at the SignBridge laptop (the signer's screen), and the **caller** on
-the LiveKit console with a headset or laptop speaker the room can hear. Sign language is **ASL**, speech is
-**English**. The page opens on **Live call**: the signer's camera tile on the left, the caller's words as signs on the right, and one shared conversation. Keep **Capture controls** closed on stage; open it only for Record mode or the typed fallback. Put the sign player in fullscreen if you like: double-click it or press ⛶.
+The scene: a Deaf patient calls their doctor's office on a video call. Every line below was run through the
+API; the receptionist's lines spell at most one short word.
 
-| Time | Who | Does or says |
-|---|---|---|
-| 0:00 | Presenter | "Deaf people still can't just *call* a café, a doctor or a hotline. SignBridge lets them." |
-| 0:10 | Presenter | Points at the screen: "Left is the signer's camera. Right is what the signer sees. The caller is on a normal voice call." |
-| 0:20 | Presenter (signing) | Signs `HELLO ME WANT COFFEE TWO`, then lowers the hands and waits. |
-| 0:30 | Room hears | Percept-1 on the call: *"Hi! I'd like two coffees, please."* |
-| 0:40 | Caller | Says: "Sure, what name?" |
-| 0:45 | Room sees | The badge turns blue, "Caller speaking". `WHAT` plays as a sign and `NAME` is fingerspelled hand by hand, with the big caption underneath. |
-| 1:00 | Presenter | "Words we have no clip for are fingerspelled, letter by letter. SignBridge never invents a sign." |
-| 1:10 | Presenter (signing) | Fingerspells or signs a name, or signs `THANK-YOU BYE`. The caller hears it. |
-| 1:25 | Presenter | "Grok does the language both ways. Mazed Percept-1 is the voice on the call. Hand tracking runs in the browser, so no video leaves the laptop." |
-| 1:45 | Presenter | Shows the architecture diagram in `ARCHITECTURE.md`: "Any phone line, any café, no interpreter booking." |
-| 2:00 | | End. |
+Two people: the **presenter** at the SignBridge laptop (the patient, signing), and the **receptionist** in the
+Google Meet (or the LiveKit console), on a speaker the room can hear. Sign language is **ASL**, speech is
+**English**. The page opens on **Live call**: the patient's camera on the left, the receptionist's words as
+signs on the right, one shared conversation underneath. The **Bridge** in the middle says which model translates
+(**Claude** with the Claude key, **Grok** with an xAI key). Keep **Capture controls** closed on stage.
+
+**Before the demo, on the demo laptop:** teach the three new signs: **Capture controls** → **Teach a sign** →
+type `SICK`, sign it 3 to 5 times, clear the name; the same for `HEAD` and `HOT`. Then close Capture controls.
+
+| Time | Who | Does or says | Shows / hears |
+|---|---|---|---|
+| 0:00 | Presenter | "If you're Deaf, you can't just call your doctor. You book an interpreter days ahead, or you don't call. SignBridge fixes that." | |
+| 0:12 | Presenter | Points: "Left is me, signing. Right is what I see. The receptionist is on a normal video call and only hears English." | |
+| 0:22 | Patient (signs) | `HELLO` `ME` `SICK`, then hands down | Receptionist hears: *"Hi! I'm sick."* |
+| 0:32 | Receptionist | "Oh no! What hurts?" | Patient sees `WHAT`, then `HURT` fingerspelled |
+| 0:42 | Patient (signs) | `ME` `HEAD` `HOT`, then hands down | Receptionist hears something like *"My head hurts and I have a fever."* (Claude/Grok) |
+| 0:55 | Receptionist | "Please wait." … "Is tomorrow good?" | `PLEASE` `WAIT`, then `TOMORROW` fingerspelled, `GOOD` |
+| 1:10 | Patient (signs) | `YES` `THANK-YOU` `BYE` | Receptionist hears: *"Yes. Thank you. Bye."* |
+| 1:20 | Presenter | "Signs the system has no clip for are fingerspelled, letter by letter. It never invents a sign." | |
+| 1:30 | Presenter | "Hand tracking runs in the browser, so no video of me leaves the laptop. Claude or Grok turns signs into English and English into signs, and Percept-1 is the voice on the call." | |
+| 1:50 | Presenter | "A doctor, a bank, a landlord: any call, no interpreter booking." | |
+| 2:00 | | End. | |
+
+Words to keep out of the receptionist's lines: "morning", "nothing", "something", "evening" (they come out as
+wrong stems), and long words that are fingerspelled slowly ("appointment", "doctor"). Hands down between signs:
+the recogniser can read a random hand movement as a word.
 
 **Fallbacks.** Decide them before going on stage. Say one calm sentence and carry on.
 
 - **Sign not recognised** (left panel says "Didn't catch that sign"): from a second terminal, send the line with
-  `curl -X POST localhost:8000/api/relay/from-signer -H 'content-type: application/json' -d '{"glosses":["HELLO","ME","WANT","COFFEE","TWO"]}'`.
+  `curl -X POST localhost:8000/api/relay/from-signer -H 'content-type: application/json' -d '{"glosses":["HELLO","ME","SICK"]}'`
+  (then `["ME","HEAD","HOT"]` and `["YES","THANK-YOU","BYE"]`).
 - **Call drops or Percept-1 is silent:** click **Capture controls** (top), type the caller's line into
-  "Type what the caller says" ("Sure, what name?") and press **Show in signs**. The signer's side works the same.
+  "Type what the caller says" ("Oh no! What hurts?") and press **Show in signs**. The signer's side works the same.
 - **Grok slow or no key:** nothing to do. Without Grok, glosses still become a plain English sentence and
   English still becomes signs word by word.
 - **A clip doesn't load:** the player fingerspells that word by itself after a moment.
@@ -149,6 +162,7 @@ the LiveKit console with a headset or laptop speaker the room can hear. Sign lan
    Press Esc once to confirm it leaves fullscreen.
 4. Record a backup screen video of one good run (with sound) and keep it on the laptop's desktop.
 5. Agree who presses what: presenter signs and talks, caller speaks, a third person runs the `curl` fallback.
-6. Ten minutes before going on stage: restart the API, reload the page, run the demo line once.
+6. Ten minutes before going on stage: restart the API, reload the page, run the first line (`HELLO ME SICK`) once.
+   Check that SICK, HEAD and HOT were taught on this laptop: Capture controls → Teach a sign shows "22 signs known".
 7. The server needs Python 3.11 or 3.12 (TensorFlow has no 3.13 build yet). If `uv sync` fails, run
    `uv sync --python 3.12` in `apps/server`. See issue #15.

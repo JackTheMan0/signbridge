@@ -37,7 +37,7 @@ function App() {
           </svg>
           SignBridge
         </h1>
-        <p className="lede">Sign language ⇄ speech, live on a real phone call.</p>
+        <p className="lede">Sign language ⇄ speech, live on a real video call.</p>
         <nav className="views" aria-label="View">
           <button type="button" aria-pressed={view === "live"} onClick={() => setView("live")}>
             Live call
