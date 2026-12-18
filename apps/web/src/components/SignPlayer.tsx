@@ -8,7 +8,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SignToken } from "../lib/api";
 
-const LETTER_MS = 450;
+const LETTER_MS = 450; // per letter in words of up to 4 letters
+const LETTER_MS_LONG = 350; // per letter in longer words
+const DOUBLE_GAP_MS = 150; // blank hand between two identical letters (COFFEE's FF), so the repeat shows
 const CLIP_TIMEOUT_MS = 8000; // a clip that never loads or never ends must not stall the sentence
 
 export type Speaker = "caller" | "signer" | "idle";
@@ -51,7 +53,7 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   const [i, setI] = useState(0); // current token
   // Current letter while fingerspelling, tagged with its token so a letter index from the previous
   // token (or the previous run, on Replay) never paints for a frame before the effect resets it.
-  const [spell, setSpell] = useState({ at: -1, k: 0 });
+  const [spell, setSpell] = useState<{ at: number; k: number; gap?: boolean }>({ at: -1, k: 0 });
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set()); // glosses whose clip won't load
   const [, rerender] = useState(0);
   useEffect(() => {
@@ -97,6 +99,7 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   const tok = tokens[i];
   const playingClip = isClip(tok);
   const k = spell.at === i ? spell.k : 0;
+  const gap = spell.at === i && !!spell.gap; // the blank between two identical letters
   const finished = tokens.length > 0 && i >= tokens.length;
   // The token on screen: the current one, or the last one held when the sentence has finished,
   // so the player shows the final frame or letter instead of going black.
@@ -148,17 +151,21 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   // Fingerspell the current token one letter at a time.
   useEffect(() => {
     if (!tok || playingClip) return;
-    const n = lettersOf(tok.gloss).length;
-    if (n === 0) return advanceFrom(i);
-    let step = 0;
-    const id = window.setInterval(() => {
-      step += 1;
-      if (step >= n) {
-        window.clearInterval(id);
-        advanceFrom(i);
-      } else setSpell({ at: i, k: step });
-    }, LETTER_MS);
-    return () => window.clearInterval(id);
+    const ls = lettersOf(tok.gloss);
+    if (ls.length === 0) return advanceFrom(i);
+    const ms = ls.length <= 4 ? LETTER_MS : LETTER_MS_LONG;
+    let id = 0;
+    const show = (step: number) => {
+      setSpell({ at: i, k: step });
+      id = window.setTimeout(() => {
+        if (step + 1 >= ls.length) return advanceFrom(i);
+        if (ls[step + 1] !== ls[step]) return show(step + 1);
+        setSpell({ at: i, k: step, gap: true });
+        id = window.setTimeout(() => show(step + 1), DOUBLE_GAP_MS);
+      }, ms);
+    };
+    show(0);
+    return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, tokens, playingClip]);
 
@@ -201,7 +208,7 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
           );
         })}
 
-        {letter && (
+        {letter && !gap && (
           <div className="hand" key={`${shownIdx}-${shownK}`}>
             {letterImages.get(letter) ? <div className="letter-tag">{letter}</div> : <div className="letter">{letter}</div>}
             {letterImages.get(letter) !== false && (
