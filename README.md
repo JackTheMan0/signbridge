@@ -89,4 +89,4 @@ cd apps/web && npm run typecheck
 | `GROK_TEXT_MODEL` | `grok-4.20-0309-non-reasoning` | Translation in both directions |
 | `GROK_VISION_MODEL` | `grok-4.7` | Fallback for signs not in the template set |
 | `GROK_TTS_VOICE` | `eve` | |
-| `REJECT_DISTANCE` | `1.5` | Lower it to make the recogniser stricter (more Grok fallbacks) |
+| `REJECT_DISTANCE` | `0.873` | Lower it to make the recogniser stricter (more Grok fallbacks). Set from the café template eval. |

@@ -28,10 +28,17 @@ class SignToken:
     fingerspell: bool
 
 
-def available_glosses(clip_dir: Path, templates: Iterable[str] = ()) -> list[str]:
-    """Signs we can render: every <GLOSS>.mp4 in the clip folder (plus recorded templates)."""
+def available_glosses(clip_dir: Path, templates: Iterable[str] = (), lexicon: Path | None = None) -> list[str]:
+    """Signs we can aim at: clip files, recorded templates, and an optional gloss list.
+
+    A lexicon entry with no clip is still a real sign (fingerspelling is reserved for
+    words that are not in the list). The player falls back when the mp4 is missing.
+    """
     clips = {p.stem.upper() for p in clip_dir.glob("*.mp4")} if clip_dir.exists() else set()
-    return sorted(clips | {t.upper() for t in templates})
+    listed: set[str] = set()
+    if lexicon is not None and lexicon.exists():
+        listed = {ln.strip().upper() for ln in lexicon.read_text().splitlines() if ln.strip() and not ln.startswith("#")}
+    return sorted(clips | listed | {t.upper() for t in templates})
 
 
 FILLER = {"A", "AN", "THE", "IS", "ARE", "AM", "BE", "TO", "OF", "DER", "DIE", "DAS", "EIN", "EINE", "IST"}
@@ -39,7 +46,7 @@ FILLER = {"A", "AN", "THE", "IS", "ARE", "AM", "BE", "TO", "OF", "DER", "DIE", "
 
 def translate(text: str, vocab: list[str]) -> list[SignToken]:
     """Grok translation. Without a key, or if Grok fails: glosses for any sentence."""
-    if config.XAI_API_KEY:
+    if config.llm_provider():
         try:
             raw = grok.complete_json(
                 SYSTEM.format(spoken=config.SPOKEN_LANGUAGE, lang=config.SIGN_LANGUAGE, vocab=", ".join(vocab) or "(empty)"),

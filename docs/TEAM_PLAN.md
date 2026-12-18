@@ -34,7 +34,7 @@ Make both directions sound like English café speech and stay inside the vocabul
 
 ### `sydodani-code`
 
-One clip per gloss at `apps/web/public/signs/<GLOSS>.mp4`. Use clips you record, or a CC-licensed source named in `RESEARCH.md`. Replace fingerspelling letters with handshapes. For the demo, add a big caption and a clear "who is talking" indicator. A change to `SignerPanel.tsx` or `SpeakerPanel.tsx` goes through Jack.
+Split into three sub-lanes (daniel-mac, daniel-windows, daniel-grok) in [`DANIEL.md`](DANIEL.md), with Mac and Windows setup. One clip per gloss at `apps/web/public/signs/<GLOSS>.mp4`. Use clips you record, or a CC-licensed source named in `RESEARCH.md`. Replace fingerspelling letters with handshapes. For the demo, add a big caption and a clear "who is talking" indicator. A change to `SignerPanel.tsx` or `SpeakerPanel.tsx` goes through Jack.
 
 ## Before 12:00
 

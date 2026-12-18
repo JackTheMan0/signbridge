@@ -1,4 +1,4 @@
-// Webcam -> MediaPipe hand, pose, and brow blendshapes, entirely in the browser.
+// Webcam -> MediaPipe hand, pose, face mesh, and brow blendshapes, entirely in the browser.
 // Only landmarks (a few KB/s) go to the server, never raw video, unless we
 // fall back to Grok vision for an unknown sign (see api.ts: signToText).
 import {
@@ -26,6 +26,7 @@ export interface Frame {
   left: Point[] | null;
   right: Point[] | null;
   pose: [number, number, number, number][] | null;
+  face: Point[] | null; // face mesh; the ASL model uses the first 468 points
   brows: Brows | null;
 }
 
@@ -85,12 +86,15 @@ export class LandmarkTracker {
     if (!this.hands || !this.pose) throw new Error("LandmarkTracker not initialised");
     const h = this.hands.detectForVideo(video, t);
     const p = this.pose.detectForVideo(video, t);
+    const detected = this.face?.detectForVideo(video, t);
+    const faceLm = detected?.faceLandmarks[0];
     const frame: Frame = {
       t,
       left: null,
       right: null,
       pose: null,
-      brows: this.face ? browsFromCategories(this.face.detectForVideo(video, t).faceBlendshapes[0]?.categories) : null,
+      face: faceLm ? faceLm.map(toPoint) : null,
+      brows: browsFromCategories(detected?.faceBlendshapes[0]?.categories),
     };
     h.landmarks.forEach((lm, i) => {
       // MediaPipe labels handedness from the camera's view; the webcam is mirrored,

@@ -1,6 +1,9 @@
 // Splits the continuous landmark stream into one clip per sign.
 // Heuristic: a sign starts when a hand appears and moves; it ends after the hands
-// have been still or out of frame for `restMs`. Tune on real signers.
+// have been still or out of frame for `restMs`.
+// A grid over the public café clips (rest 250–800 ms, motion 0.002–0.012) kept
+// restMs 450 and motionThreshold 0.004: those values cut one clip from each sign
+// that MediaPipe could see as a single motion.
 import type { Frame } from "./landmarks";
 
 export interface SegmenterOptions {

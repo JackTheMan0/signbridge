@@ -9,13 +9,23 @@ __pycache__/
 .venv/
 .pytest_cache/
 
+# MediaPipe task files downloaded by scripts/build_cafe_templates.py
+apps/server/.mediapipe/
+
 # node
 node_modules/
 dist/
 *.tsbuildinfo
 
+# downloaded shards and generated landmark clips (rebuild with scripts/import_asl_citizen.py)
+data/external/
+data/corpora/
+
 # os
 .DS_Store
+
+# clip sources (downloaded by apps/web/scripts/fetch-asl.mjs)
+apps/web/public/signs/.tmp/
 
 # ASL Citizen feature shards (CC BY-NC-SA). Fetched by apps/server/scripts/train_asl_citizen.py.
 # Not recogniser templates.

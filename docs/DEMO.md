@@ -106,3 +106,49 @@ hear the same sentence.
 | A signer sentence is never spoken | Another consumer drained `GET /api/relay/from-signer` |
 | Percept-1 never joins | `LIVEKIT_URL` not reachable, or the worker is not running in `dev` mode |
 | Old behaviour after pulling `main` | The API was not restarted |
+
+## Demo script (2 minutes)
+
+Two people: the **presenter** at the SignBridge laptop (the signer's screen), and the **caller** on
+the LiveKit console with a headset or laptop speaker the room can hear. Sign language is **ASL**, speech is
+**English**. The page opens on **Live call**: the signer's camera tile on the left, the caller's words as signs on the right, and one shared conversation. Keep **Capture controls** closed on stage; open it only for Record mode or the typed fallback. Put the sign player in fullscreen if you like: double-click it or press ⛶.
+
+| Time | Who | Does or says |
+|---|---|---|
+| 0:00 | Presenter | "Deaf people still can't just *call* a café, a doctor or a hotline. SignBridge lets them." |
+| 0:10 | Presenter | Points at the screen: "Left is the signer's camera. Right is what the signer sees. The caller is on a normal voice call." |
+| 0:20 | Presenter (signing) | Signs `HELLO ME WANT COFFEE TWO`, then lowers the hands and waits. |
+| 0:30 | Room hears | Percept-1 on the call: *"Hi! I'd like two coffees, please."* |
+| 0:40 | Caller | Says: "Sure, what name?" |
+| 0:45 | Room sees | The badge turns blue, "Caller speaking". `WHAT` plays as a sign and `NAME` is fingerspelled hand by hand, with the big caption underneath. |
+| 1:00 | Presenter | "Words we have no clip for are fingerspelled, letter by letter. SignBridge never invents a sign." |
+| 1:10 | Presenter (signing) | Fingerspells or signs a name, or signs `THANK-YOU BYE`. The caller hears it. |
+| 1:25 | Presenter | "Grok does the language both ways. Mazed Percept-1 is the voice on the call. Hand tracking runs in the browser, so no video leaves the laptop." |
+| 1:45 | Presenter | Shows the architecture diagram in `ARCHITECTURE.md`: "Any phone line, any café, no interpreter booking." |
+| 2:00 | | End. |
+
+**Fallbacks.** Decide them before going on stage. Say one calm sentence and carry on.
+
+- **Sign not recognised** (left panel says "Didn't catch that sign"): from a second terminal, send the line with
+  `curl -X POST localhost:8000/api/relay/from-signer -H 'content-type: application/json' -d '{"glosses":["HELLO","ME","WANT","COFFEE","TWO"]}'`.
+- **Call drops or Percept-1 is silent:** click **Capture controls** (top), type the caller's line into
+  "Type what the caller says" ("Sure, what name?") and press **Show in signs**. The signer's side works the same.
+- **Grok slow or no key:** nothing to do. Without Grok, glosses still become a plain English sentence and
+  English still becomes signs word by word.
+- **A clip doesn't load:** the player fingerspells that word by itself after a moment.
+- **Don't switch to Test bench during the demo:** coming back to Live call replays the last caller sentence
+  from the start. If it happens, just let it finish, or press **Clear conversation**.
+- **Webcam black:** close other apps using the camera and reload. On Windows only one app can use it at a time.
+
+## Rehearsal checklist
+
+1. Reset between runs (`curl -X POST localhost:8000/api/relay/reset -H 'content-type: application/json' -d '{}'`)
+   and press **Clear conversation** at the top of the page.
+2. Run the script twice with a stopwatch. Cut lines if it runs over 2:00.
+3. Check the projector: captions readable from the back row in fullscreen, hands not covered, sound audible.
+   Press Esc once to confirm it leaves fullscreen.
+4. Record a backup screen video of one good run (with sound) and keep it on the laptop's desktop.
+5. Agree who presses what: presenter signs and talks, caller speaks, a third person runs the `curl` fallback.
+6. Ten minutes before going on stage: restart the API, reload the page, run the demo line once.
+7. The server needs Python 3.11 or 3.12 (TensorFlow has no 3.13 build yet). If `uv sync` fails, run
+   `uv sync --python 3.12` in `apps/server`. See issue #15.
