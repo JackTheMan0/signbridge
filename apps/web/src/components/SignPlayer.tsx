@@ -23,6 +23,19 @@ const SPEAKER_LABEL: Record<Speaker, string> = {
 
 const clipUrl = (gloss: string) => `/signs/${encodeURIComponent(gloss)}.mp4`;
 const lettersOf = (gloss: string) => gloss.replace(/[^A-Z]/gi, "").toUpperCase().split("");
+// Glosses that have a clip, from /api/health `clips`, fetched once. A token whose gloss has no clip is
+// fingerspelled at once instead of waiting for a 404. Until health answers, or if it fails or has no
+// `clips`, every sign token tries its clip and a failed load falls back to fingerspelling as before.
+let clipList: ReadonlySet<string> | undefined;
+let clipsReady: Promise<unknown> | undefined;
+const loadClipList = () =>
+  (clipsReady ??= fetch("/api/health")
+    .then((r) => (r.ok ? r.json() : undefined))
+    .then((d) => {
+      if (Array.isArray(d?.clips)) clipList = new Set(d.clips.map((g: unknown) => String(g).toUpperCase()));
+    })
+    .catch(() => {}));
+
 const letterUrl = (letter: string) => `/signs/letters/${letter}.png`;
 // Letter PNGs that loaded or 404'd, so each is requested once and the plain letter shows meanwhile.
 const letterImages = new Map<string, boolean>();
@@ -59,6 +72,7 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   useEffect(() => {
     let live = true;
     preloadLetters().then(() => live && rerender((x) => x + 1));
+    loadClipList().then(() => live && rerender((x) => x + 1));
     return () => {
       live = false;
     };
@@ -95,7 +109,8 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
     setSpell({ at: -1, k: 0 });
   }
 
-  const isClip = (t: SignToken | undefined) => !!t && !t.fingerspell && !failed.has(t.gloss);
+  const isClip = (t: SignToken | undefined) =>
+    !!t && !t.fingerspell && !failed.has(t.gloss) && (!clipList || clipList.has(t.gloss.toUpperCase()));
   const tok = tokens[i];
   const playingClip = isClip(tok);
   const k = spell.at === i ? spell.k : 0;
