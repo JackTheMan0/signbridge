@@ -5,6 +5,9 @@ animations from **HandsUp digital** by equalizent ST GmbH (Vienna), licensed **C
 (https://creativecommons.org/licenses/by-sa/4.0/), found through the Kulturpool portal (https://kulturpool.at).
 Re-encoded to 640 px H.264 for the web app; otherwise unchanged. Share-alike applies to these files.
 
+**Placeholders.** The demo uses ASL. These HandsUp clips are ÖGS (Austrian Sign Language), not ASL,
+and stay in place only until ASL clips exist. Replace them one for one as ASL recordings arrive.
+
 | Clip | ÖGS title | Record | Note |
 |---|---|---|---|
 | `HELLO.mp4` | begrüßen | [Kulturpool](https://kulturpool.at/en/objects/49bbf5aa-4634-4ded-99a5-7cab57b6359a) | ÖGS 'begrüßen' (to greet); no 'Hallo' clip in the set |
