@@ -3,6 +3,8 @@
 // is fingerspelled: /public/signs/letters/<L>.png when that image exists, the plain letter otherwise.
 // Two <video> elements take turns (token index % 2), so the next clip is already loaded when the
 // current one ends and there is no black frame between signs.
+// Layout: the clip area (.screen) on top, the caption bar below it, so captions never cover the hands
+// whatever the clip's aspect ratio.
 import { useEffect, useRef, useState } from "react";
 import type { SignToken } from "../lib/api";
 
@@ -97,81 +99,82 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
 
   return (
     <div className={`sign-player ${who}`}>
-      {videos.map((ref, s) => {
-        const gloss = slotGloss(s);
-        return (
-          <video
-            key={s}
-            ref={ref}
-            className={playingClip && i % 2 === s ? "on" : undefined}
-            src={gloss ? clipUrl(gloss) : undefined}
-            data-gloss={gloss}
-            preload="auto"
-            muted
-            playsInline
-            onEnded={() => playingClip && i % 2 === s && advanceFrom(i)}
-            onError={(e) => {
-              const g = e.currentTarget.dataset.gloss;
-              if (g) setFailed((f) => new Set(f).add(g)); // fingerspell it instead
-            }}
-          />
-        );
-      })}
-
-      {letter && (
-        <div className="hand" key={`${i}-${k}`}>
-          {letterImages.get(letter) ? <div className="letter-tag">{letter}</div> : <div className="letter">{letter}</div>}
-          {letterImages.get(letter) !== false && (
-            <img
-              src={`/signs/letters/${letter}.png`}
-              alt={`Fingerspelled letter ${letter}`}
-              hidden={!letterImages.get(letter)}
-              onLoad={() => {
-                if (!letterImages.get(letter)) rerender((x) => x + 1);
-                letterImages.set(letter, true);
+      <div className="screen">
+        {videos.map((ref, s) => {
+          const gloss = slotGloss(s);
+          return (
+            <video
+              key={s}
+              ref={ref}
+              className={playingClip && i % 2 === s ? "on" : undefined}
+              src={gloss ? clipUrl(gloss) : undefined}
+              data-gloss={gloss}
+              preload="auto"
+              muted
+              playsInline
+              onEnded={() => playingClip && i % 2 === s && advanceFrom(i)}
+              onError={(e) => {
+                const g = e.currentTarget.dataset.gloss;
+                if (g) setFailed((f) => new Set(f).add(g)); // fingerspell it instead
               }}
-              onError={() => letterImages.set(letter, false)}
             />
-          )}
+          );
+        })}
+
+        {letter && (
+          <div className="hand" key={`${i}-${k}`}>
+            {letterImages.get(letter) ? <div className="letter-tag">{letter}</div> : <div className="letter">{letter}</div>}
+            {letterImages.get(letter) !== false && (
+              <img
+                src={`/signs/letters/${letter}.png`}
+                alt={`Fingerspelled letter ${letter}`}
+                hidden={!letterImages.get(letter)}
+                onLoad={() => {
+                  if (!letterImages.get(letter)) rerender((x) => x + 1);
+                  letterImages.set(letter, true);
+                }}
+                onError={() => letterImages.set(letter, false)}
+              />
+            )}
+          </div>
+        )}
+
+        {!tokens.length && <div className="idle-text">Waiting for speech…</div>}
+
+        <div className={`speaker ${who}`} role="status">
+          <span className="dot" />
+          {SPEAKER_LABEL[who]}
         </div>
-      )}
 
-      {!tokens.length && <div className="idle-text">Waiting for speech…</div>}
-
-      <div className={`speaker ${who}`} role="status">
-        <span className="dot" />
-        {SPEAKER_LABEL[who]}
+        {finished && (
+          <button className="replay" type="button" onClick={() => setI(0)}>
+            ↻ Replay
+          </button>
+        )}
       </div>
 
-      {finished && (
-        <button className="replay" type="button" onClick={() => setI(0)}>
-          ↻ Replay
-        </button>
-      )}
-
-      {tokens.length > 0 && (
-        <div className="captions" aria-live="polite">
-          <div className={finished ? "now all" : "now"}>
-            {finished && (sentence ?? tokens.map((t) => t.gloss.replace(/-/g, " ")).join(" "))}
-            {tok && playingClip && tok.gloss.replace(/-/g, " ")}
-            {tok &&
-              !playingClip &&
-              letters.map((l, n) => (
-                <span key={n} className={n === k ? "cur" : undefined}>
-                  {l}
-                </span>
-              ))}
-          </div>
-          {sentence && !finished && <div className="said">“{sentence}”</div>}
-          <div className="strip">
-            {tokens.map((t, n) => (
-              <span key={n} className={[n === i ? "cur" : "", isClip(t) ? "" : "spelled"].join(" ").trim() || undefined}>
-                {t.gloss}
+      {/* Always present, so the clip area keeps its size when the first sentence arrives. */}
+      <div className="captions" aria-live="polite">
+        <div className={finished ? "now all" : "now"}>
+          {finished && (sentence ?? tokens.map((t) => t.gloss.replace(/-/g, " ")).join(" "))}
+          {tok && playingClip && tok.gloss.replace(/-/g, " ")}
+          {tok &&
+            !playingClip &&
+            letters.map((l, n) => (
+              <span key={n} className={n === k ? "cur" : undefined}>
+                {l}
               </span>
             ))}
-          </div>
         </div>
-      )}
+        {sentence && !finished && <div className="said">“{sentence}”</div>}
+        <div className="strip">
+          {tokens.map((t, n) => (
+            <span key={n} className={[n === i ? "cur" : "", isClip(t) ? "" : "spelled"].join(" ").trim() || undefined}>
+              {t.gloss}
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
