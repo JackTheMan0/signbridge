@@ -111,7 +111,7 @@ hear the same sentence.
 
 Two people: the **presenter** at the SignBridge laptop (the signer's screen), and the **caller** on
 the LiveKit console with a headset or laptop speaker the room can hear. Sign language is **ASL**, speech is
-**English**. Put the signer's page in fullscreen first: double-click the sign player or press ⛶.
+**English**. The page opens on the **Test bench** tab. Click **Live camera** first, then put the signer's page in fullscreen: double-click the sign player or press ⛶.
 
 | Time | Who | Does or says |
 |---|---|---|
@@ -148,3 +148,5 @@ the LiveKit console with a headset or laptop speaker the room can hear. Sign lan
 4. Record a backup screen video of one good run (with sound) and keep it on the laptop's desktop.
 5. Agree who presses what: presenter signs and talks, caller speaks, a third person runs the `curl` fallback.
 6. Ten minutes before going on stage: restart the API, reload the page, run the demo line once.
+7. The server needs Python 3.11 or 3.12 (TensorFlow has no 3.13 build yet). If `uv sync` fails, run
+   `uv sync --python 3.12` in `apps/server`. See issue #15.

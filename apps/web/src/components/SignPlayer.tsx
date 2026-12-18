@@ -8,7 +8,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SignToken } from "../lib/api";
 
-const LETTER_MS = 450;
+const LETTER_MS = 450; // per letter in words of up to 4 letters
+const LETTER_MS_LONG = 350; // per letter in longer words
+const DOUBLE_GAP_MS = 150; // blank hand between two identical letters (COFFEE's FF), so the repeat shows
 const CLIP_TIMEOUT_MS = 8000; // a clip that never loads or never ends must not stall the sentence
 
 export type Speaker = "caller" | "signer" | "idle";
@@ -21,8 +23,36 @@ const SPEAKER_LABEL: Record<Speaker, string> = {
 
 const clipUrl = (gloss: string) => `/signs/${encodeURIComponent(gloss)}.mp4`;
 const lettersOf = (gloss: string) => gloss.replace(/[^A-Z]/gi, "").toUpperCase().split("");
+// Glosses that have a clip, from /api/health `clips`, fetched once. A token whose gloss has no clip is
+// fingerspelled at once instead of waiting for a 404. Until health answers, or if it fails or has no
+// `clips`, every sign token tries its clip and a failed load falls back to fingerspelling as before.
+let clipList: ReadonlySet<string> | undefined;
+let clipsReady: Promise<unknown> | undefined;
+const loadClipList = () =>
+  (clipsReady ??= fetch("/api/health")
+    .then((r) => (r.ok ? r.json() : undefined))
+    .then((d) => {
+      if (Array.isArray(d?.clips)) clipList = new Set(d.clips.map((g: unknown) => String(g).toUpperCase()));
+    })
+    .catch(() => {}));
+
+const letterUrl = (letter: string) => `/signs/letters/${letter}.png`;
 // Letter PNGs that loaded or 404'd, so each is requested once and the plain letter shows meanwhile.
 const letterImages = new Map<string, boolean>();
+// All 26 are fetched and decoded once, when the first player mounts, so a letter's first use already
+// shows its hand image. Without the letters folder they all end up `false` and plain letters show.
+let lettersReady: Promise<unknown> | undefined;
+const preloadLetters = () =>
+  (lettersReady ??= Promise.all(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => {
+      const img = new Image();
+      img.src = letterUrl(letter);
+      return img.decode().then(
+        () => letterImages.set(letter, true),
+        () => letterImages.set(letter, false),
+      );
+    }),
+  ));
 
 interface Props {
   tokens: SignToken[];
@@ -36,9 +66,17 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   const [i, setI] = useState(0); // current token
   // Current letter while fingerspelling, tagged with its token so a letter index from the previous
   // token (or the previous run, on Replay) never paints for a frame before the effect resets it.
-  const [spell, setSpell] = useState({ at: -1, k: 0 });
+  const [spell, setSpell] = useState<{ at: number; k: number; gap?: boolean }>({ at: -1, k: 0 });
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set()); // glosses whose clip won't load
   const [, rerender] = useState(0);
+  useEffect(() => {
+    let live = true;
+    preloadLetters().then(() => live && rerender((x) => x + 1));
+    loadClipList().then(() => live && rerender((x) => x + 1));
+    return () => {
+      live = false;
+    };
+  }, []);
   // Gloss whose first frame each slot has decoded. A slot becomes visible only then, so a clip that is
   // still loading never shows as a black frame: the player keeps its previous look until the frame is there.
   const [loaded, setLoaded] = useState<readonly (string | undefined)[]>([undefined, undefined]);
@@ -71,10 +109,12 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
     setSpell({ at: -1, k: 0 });
   }
 
-  const isClip = (t: SignToken | undefined) => !!t && !t.fingerspell && !failed.has(t.gloss);
+  const isClip = (t: SignToken | undefined) =>
+    !!t && !t.fingerspell && !failed.has(t.gloss) && (!clipList || clipList.has(t.gloss.toUpperCase()));
   const tok = tokens[i];
   const playingClip = isClip(tok);
   const k = spell.at === i ? spell.k : 0;
+  const gap = spell.at === i && !!spell.gap; // the blank between two identical letters
   const finished = tokens.length > 0 && i >= tokens.length;
   // The token on screen: the current one, or the last one held when the sentence has finished,
   // so the player shows the final frame or letter instead of going black.
@@ -126,17 +166,21 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   // Fingerspell the current token one letter at a time.
   useEffect(() => {
     if (!tok || playingClip) return;
-    const n = lettersOf(tok.gloss).length;
-    if (n === 0) return advanceFrom(i);
-    let step = 0;
-    const id = window.setInterval(() => {
-      step += 1;
-      if (step >= n) {
-        window.clearInterval(id);
-        advanceFrom(i);
-      } else setSpell({ at: i, k: step });
-    }, LETTER_MS);
-    return () => window.clearInterval(id);
+    const ls = lettersOf(tok.gloss);
+    if (ls.length === 0) return advanceFrom(i);
+    const ms = ls.length <= 4 ? LETTER_MS : LETTER_MS_LONG;
+    let id = 0;
+    const show = (step: number) => {
+      setSpell({ at: i, k: step });
+      id = window.setTimeout(() => {
+        if (step + 1 >= ls.length) return advanceFrom(i);
+        if (ls[step + 1] !== ls[step]) return show(step + 1);
+        setSpell({ at: i, k: step, gap: true });
+        id = window.setTimeout(() => show(step + 1), DOUBLE_GAP_MS);
+      }, ms);
+    };
+    show(0);
+    return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, tokens, playingClip]);
 
@@ -179,12 +223,12 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
           );
         })}
 
-        {letter && (
+        {letter && !gap && (
           <div className="hand" key={`${shownIdx}-${shownK}`}>
             {letterImages.get(letter) ? <div className="letter-tag">{letter}</div> : <div className="letter">{letter}</div>}
             {letterImages.get(letter) !== false && (
               <img
-                src={`/signs/letters/${letter}.png`}
+                src={letterUrl(letter)}
                 alt={`Fingerspelled letter ${letter}`}
                 hidden={!letterImages.get(letter)}
                 onLoad={() => {
