@@ -11,6 +11,8 @@ type View = "live" | "bench";
 
 function App() {
   const [view, setView] = useState<View>("live");
+  // Record mode, local readout, and the typed stand-in for the caller stay in the tiles, hidden until asked for.
+  const [controls, setControls] = useState(false);
   const relay = useRelay();
 
   return (
@@ -26,6 +28,11 @@ function App() {
             Test bench
           </button>
         </nav>
+        {view === "live" && (
+          <button type="button" className="quiet" aria-pressed={controls} onClick={() => setControls((open) => !open)}>
+            {controls ? "Hide capture controls" : "Capture controls"}
+          </button>
+        )}
         {view === "live" && relay.log.length > 0 && (
           <button type="button" className="quiet clear" onClick={relay.clear}>
             Clear conversation
@@ -33,7 +40,7 @@ function App() {
         )}
       </header>
       {view === "live" ? (
-        <main className="call">
+        <main className={`call${controls ? " controls-open" : ""}`}>
           <SignerPanel />
           <SpeakerPanel
             tokens={relay.tokens}

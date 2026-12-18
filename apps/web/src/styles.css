@@ -186,3 +186,8 @@ input[type="checkbox"] { accent-color: var(--signer); width: 16px; height: 16px;
 @keyframes sp-pop { from { transform: scale(0.85); opacity: 0.4; } to { transform: none; opacity: 1; } }
 @keyframes sp-pulse { 50% { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .sign-player *, .sign-player .hand { animation: none !important; } }
+/* Capture controls on the live call stay collapsed until the header button asks for them.
+   A filled teach-a-sign name stays visible, so a sign is never saved unseen. */
+.call:not(.controls-open) .teach,
+.call:not(.controls-open) .composer { display: none; }
+.call:not(.controls-open) .teach:has(input:not(:placeholder-shown)) { display: block; color: var(--gloss); }
