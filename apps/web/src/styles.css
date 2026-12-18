@@ -297,3 +297,23 @@ button.quiet.labelled { height: 44px; display: inline-flex; align-items: center;
 .call.controls-open .teach { margin-top: 12px; padding: 14px 18px 16px; background: #fff; border-radius: 20px; box-shadow: var(--shadow); }
 .call.controls-open .teach summary { font-size: 17px; }
 .call.controls-open .teach .field input { font-size: 18px; width: 16rem; }
+
+/* --- Caller standby: no dark player while nobody is speaking (SpeakerPanel) --- */
+.caller-tile.standby .sign-player { display: none; }
+.caller-card { display: flex; align-items: center; gap: 14px; padding: 16px 20px; background: var(--raised); border-radius: 22px; box-shadow: var(--shadow); animation: caller-card-in 0.25s ease-out; }
+.caller-card b { display: block; font-size: 17px; font-weight: 800; color: var(--caller); }
+.caller-card-note { display: block; margin-top: 2px; font-size: 15px; color: var(--muted); }
+.caller-card-icon { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--caller); }
+.caller-tile:not(.standby) .sign-player { animation: caller-card-in 0.25s ease-out; }
+@keyframes caller-card-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .caller-card, .caller-tile:not(.standby) .sign-player { animation: none; } }
+
+/* While the caller is idle, the signer's camera takes the room the dark player used to fill.
+   It eases back to an even split the moment the caller's signs appear. */
+.call { transition: grid-template-columns 0.35s ease; }
+.stage { transition: max-height 0.35s ease; }
+@media (min-width: 901px) {
+  .call:has(.caller-tile.standby) { grid-template-columns: minmax(0, 2fr) 120px minmax(0, 1fr); }
+  .call:has(.caller-tile.standby) .stage { max-height: 60vh; }
+}
+@media (prefers-reduced-motion: reduce) { .call, .stage { transition: none; } }
