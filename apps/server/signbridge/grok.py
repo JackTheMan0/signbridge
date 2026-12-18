@@ -14,7 +14,7 @@ from typing import Any
 import httpx
 from openai import OpenAI
 
-from . import config
+from . import claude_llm, config
 
 
 @lru_cache(maxsize=1)
@@ -25,6 +25,8 @@ def client() -> OpenAI:
 
 
 def complete(system: str, user: str, *, model: str | None = None) -> str:
+    if config.llm_provider() == "claude":
+        return claude_llm.complete(system, user)
     resp = client().responses.create(
         model=model or config.GROK_TEXT_MODEL,
         input=[
@@ -42,6 +44,8 @@ def complete_json(system: str, user: str, *, model: str | None = None) -> Any:
 
 def see(system: str, prompt: str, images: list[str], *, model: str | None = None) -> str:
     """Vision call. `images` are data URLs (data:image/jpeg;base64,...) or https URLs."""
+    if config.llm_provider() == "claude":
+        return claude_llm.see(system, prompt, images)
     content: list[dict[str, Any]] = [{"type": "input_text", "text": prompt}]
     content += [{"type": "input_image", "image_url": url, "detail": "high"} for url in images]
     resp = client().responses.create(

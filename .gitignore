@@ -9,6 +9,9 @@ __pycache__/
 .venv/
 .pytest_cache/
 
+# MediaPipe task files downloaded by scripts/build_cafe_templates.py
+apps/server/.mediapipe/
+
 # node
 node_modules/
 dist/
