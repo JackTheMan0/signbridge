@@ -6,8 +6,12 @@ The browser sends one `Frame` per video frame (see `apps/web/src/lib/landmarks.t
       "t": 1234.5,                       # ms timestamp
       "left":  [[x, y, z], ... 21] | null,  # MediaPipe hand landmarks (image-normalised)
       "right": [[x, y, z], ... 21] | null,
-      "pose":  [[x, y, z, visibility], ... 33] | null
+      "pose":  [[x, y, z, visibility], ... 33] | null,
+      "brows": {"innerUp", "outerUpLeft", "outerUpRight", "downLeft", "downRight"} | null
     }
+
+Brows are question cues (see recognizer/face.py). They are not part of this vector,
+so a missing face does not change hand-sign distance or REJECT_DISTANCE.
 
 Why these features: isolated-sign recognition with a small vocabulary works well on
 hand shape (landmarks relative to the wrist, scaled by palm size) plus hand location
