@@ -16,3 +16,7 @@ dist/
 
 # os
 .DS_Store
+
+# ASL Citizen feature shards (CC BY-NC-SA). Fetched by apps/server/scripts/train_asl_citizen.py.
+# Not recogniser templates.
+data/asl-citizen-shards/

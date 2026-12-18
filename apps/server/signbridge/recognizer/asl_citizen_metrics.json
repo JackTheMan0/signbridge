@@ -1,0 +1,11 @@
+{
+  "train_clips": 6090,
+  "val_clips": 654,
+  "classes": 200,
+  "download_seconds": 109.2,
+  "fit_seconds": 14.1,
+  "val_accuracy": 0.2492,
+  "chance": 0.005,
+  "model": "logistic regression on 4 time bins of the 450-d features",
+  "measured_at": "2026-12-18T14:43:58+01:00"
+}
