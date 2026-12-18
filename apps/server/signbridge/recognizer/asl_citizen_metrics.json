@@ -3,9 +3,12 @@
   "val_clips": 654,
   "classes": 200,
   "download_seconds": 109.2,
-  "fit_seconds": 14.1,
-  "val_accuracy": 0.2492,
+  "load_seconds": 4.9,
+  "fit_seconds": 98.6,
+  "val_accuracy": 0.2813,
+  "previous_val_accuracy": 0.2492,
   "chance": 0.005,
-  "model": "logistic regression on 4 time bins of the 450-d features",
-  "measured_at": "2026-12-18T14:43:58+01:00"
+  "model": "temporal conv net, 32 frames of the 450-d features",
+  "early_stopping": "10% of the train split only; official val scored once",
+  "measured_at": "2026-12-18T14:57:15+01:00"
 }

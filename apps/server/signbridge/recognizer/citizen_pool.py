@@ -11,6 +11,7 @@ import numpy as np
 
 FEATURE_DIM = 450
 TIME_BINS = 4
+TIME_STEPS = 32
 
 
 def pool_clip(clip: np.ndarray, bins: int = TIME_BINS) -> np.ndarray:
@@ -22,6 +23,17 @@ def pool_clip(clip: np.ndarray, bins: int = TIME_BINS) -> np.ndarray:
         raise ValueError("bins must be positive")
     parts = np.array_split(arr, bins, axis=0)
     return np.concatenate([part.mean(axis=0) for part in parts]).astype(np.float32)
+
+
+def subsample_time(clips: np.ndarray, steps: int = TIME_STEPS) -> np.ndarray:
+    """(N, T, 450) -> (N, steps, 450), evenly sampled over the clip."""
+    arr = np.asarray(clips)
+    if arr.ndim != 3 or arr.shape[2] != FEATURE_DIM:
+        raise ValueError(f"expected (N, T, {FEATURE_DIM}), got {arr.shape}")
+    if steps < 2 or steps > arr.shape[1]:
+        raise ValueError(f"steps must be between 2 and {arr.shape[1]}")
+    index = np.linspace(0, arr.shape[1] - 1, steps).astype(np.int32)
+    return np.ascontiguousarray(arr[:, index])
 
 
 def pool_batch(clips: np.ndarray, bins: int = TIME_BINS) -> np.ndarray:
