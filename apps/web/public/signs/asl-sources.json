@@ -3,13 +3,23 @@
     "title": "me",
     "item_or_page_url": "https://archive.org/details/meASL",
     "download_url": "https://archive.org/download/meASL/me.mp4",
-    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.9,
+      "duration": 1.75
+    },
+    "convertTrim": 0
   },
   "WANT": {
     "title": "want,after",
     "item_or_page_url": "https://archive.org/details/wantafterASL",
     "download_url": "https://archive.org/download/wantafterASL/want%2Cafter.mp4",
-    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.4,
+      "duration": 2
+    },
+    "convertTrim": 0
   },
   "COFFEE": {
     "title": "coffee",
@@ -41,13 +51,23 @@
     "title": "thank",
     "item_or_page_url": "https://archive.org/details/thankASL",
     "download_url": "https://archive.org/download/thankASL/thank.mp4",
-    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.7,
+      "duration": 1.6
+    },
+    "convertTrim": 0
   },
   "YES": {
     "title": "yes,aye,affirmative",
     "item_or_page_url": "https://archive.org/details/yesayeaffirmativeASL",
     "download_url": "https://archive.org/download/yesayeaffirmativeASL/yes%2Caye%2Caffirmative.mp4",
-    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 1.1,
+      "duration": 1.8
+    },
+    "convertTrim": 0
   },
   "PLEASE": {
     "title": "please",
@@ -59,13 +79,23 @@
     "title": "no-none",
     "item_or_page_url": "https://archive.org/details/no-noneASL",
     "download_url": "https://archive.org/download/no-noneASL/no-none.mp4",
-    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.55,
+      "duration": 1.75
+    },
+    "convertTrim": 0
   },
   "YOU": {
     "title": "you,thee,you're",
     "item_or_page_url": "https://archive.org/details/youtheeyoureASL",
     "download_url": "https://archive.org/download/youtheeyoureASL/you%2Cthee%2Cyou%27re.mp4",
-    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.6,
+      "duration": 1.4
+    },
+    "convertTrim": 0
   },
   "TEA": {
     "title": "tea",
@@ -101,13 +131,23 @@
     "title": "ready",
     "item_or_page_url": "https://archive.org/details/readyASL",
     "download_url": "https://archive.org/download/readyASL/ready.mp4",
-    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.5,
+      "duration": 1.8
+    },
+    "convertTrim": 0
   },
   "WAIT": {
     "title": "wait,await,wait on,wait up,wait up for,wait upon,wait around",
     "item_or_page_url": "https://archive.org/details/waitawaitwaitonwaitupwaitupforwaituponwaitaroundASL",
     "download_url": "https://archive.org/download/waitawaitwaitonwaitupwaitupforwaituponwaitaroundASL/wait%2Cawait%2Cwait%20on%2Cwait%20up%2Cwait%20up%20for%2Cwait%20upon%2Cwait%20around.mp4",
-    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.5,
+      "duration": 2.65
+    },
+    "convertTrim": 0
   },
   "GOOD": {
     "title": "good",
@@ -119,7 +159,12 @@
     "title": "bye,goodbye,farewell,adieu,adios,aloha,ciao",
     "item_or_page_url": "https://archive.org/details/byegoodbyefarewelladieuadiosalohaciaoASL",
     "download_url": "https://archive.org/download/byegoodbyefarewelladieuadiosalohaciaoASL/bye%2Cgoodbye%2Cfarewell%2Cadieu%2Cadios%2Caloha%2Cciao.mp4",
-    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.6,
+      "duration": 2
+    },
+    "convertTrim": 0
   },
   "HELLO": {
     "title": "Hello1.ogv",
