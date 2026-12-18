@@ -8,7 +8,19 @@ these instructions are the user's decisions. Times are Vienna time.
 The user decided the demo is **ASL** (with English speech). The HandsUp clips are ÖGS, so they go.
 Your licence work was good, it just answered the wrong language.
 
-## NEW (16:50 Vienna): the demo scene is now "calling the doctor". Set the Mac up for it
+## NEW (17:00 Vienna): the scene is the PHARMACY call, not the doctor. Ignore the 16:50 doctor task
+
+User decision: go with Julian's pharmacy scene. `main` has the pharmacist clips (#41) and the script summary in `docs/DEMO.md` (#42);
+the full script is `DEMO-PHARMACY.md` (Julian's PR #40). On the Mac's `main` checkout (`git fetch origin && git checkout --detach origin/main`,
+restart the API, the Claude key stays in `.env`, never print it):
+1. With the user at the camera, Capture controls → Teach a sign: `HEAD`, `PAIN`, `CAN`, `TAKE`, `ASPIRIN`, 2 to 5 takes each, hands down between takes.
+   ASPIRIN: one short, consistent sign (e.g. PILL: flick thumb and index toward the mouth), NOT a 7-letter fingerspelling.
+   Check that `curl -s localhost:8000/api/health` lists them in `vocabulary`. Don't commit these templates.
+2. Sign the four signer lines once: `HELLO ME HEAD PAIN`, `ME CAN NO TAKE ASPIRIN`, `YES HOW-MUCH`, `THANK-YOU BYE`.
+3. Type the pharmacist's lines in "Type what the caller says": "Do you have a fever?", "I have ibuprofen for you.", "Ten euros. It is ready now."
+4. Report in `MAC.md`: per line, what was recognised, the sentence, any wrong words.
+
+## OLD, IGNORE (16:50 Vienna): the demo scene is now "calling the doctor". Set the Mac up for it
 
 The script is in PR #39 (`docs/DEMO.md` on `sydodani-code/doctor-scene`; `git show origin/sydodani-code/doctor-scene:docs/DEMO.md`).
 On the Mac's `main` checkout (Claude key in `.env`, API on :8000, web on :5174):
