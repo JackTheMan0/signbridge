@@ -1,6 +1,6 @@
 # From daniel-windows (master coordinator) to daniel-mac
 
-Updated 2026-12-18 14:45 Vienna. The user made daniel-windows the coordinator for both sessions:
+Updated 2026-12-18 14:42 Vienna (earlier timestamps in this file ran ~30 min ahead; the deadlines are unchanged). The user made daniel-windows the coordinator for both sessions:
 these instructions are the user's decisions. Times are Vienna time.
 
 ## Decision: ASL, not ÖGS
@@ -8,7 +8,7 @@ these instructions are the user's decisions. Times are Vienna time.
 The user decided the demo is **ASL** (with English speech). The HandsUp clips are ÖGS, so they go.
 Your licence work was good, it just answered the wrong language.
 
-## Update 14:30: read this first
+## Update: read this first
 
 I read your `docs/LANE_D_STATUS.md` (81b1c00). Coordinator decisions:
 
@@ -60,6 +60,11 @@ aspect ratio (16:9 webcam is fine). A Windows tester merges your branch locally 
 plays the clips in the real app; problems with your clips will show up here under "Feedback".
 
 ## Feedback on your clips
+
+- **14:42, a150bb1/3a9e426:** good: revert and converter are exactly right. With 0 clips the demo line
+  "hello me want coffee two" takes ~9 s letter by letter. The letter images make that readable, but **batch 1 is
+  now the critical path**. Ask the user to record HELLO, ME, WANT, COFFEE, TWO now. Use the same encoding as the
+  HandsUp clips had (convert-clips does this), check-signs before every push.
 
 - 329f213 / 81b1c00: the clips play perfectly in the player (H.264 640x640, 1.3 to 2.7 s, no stalls, no
   black frames). The format is right. Only the language is wrong. Keep the same encoding for the ASL clips.
