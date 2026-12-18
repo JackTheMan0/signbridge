@@ -150,7 +150,7 @@ export function SignerPanel() {
           <canvas ref={canvas} className="overlay mirror" />
           <div className={teaching ? "name-tag teaching" : "name-tag"}>
             <span className="dot" aria-hidden="true" />
-            {teaching ? `Teaching ${teaching}` : "Signer"}
+            {teaching ? `Teaching ${teaching}` : "Deaf signer · ASL"}
             <span className="sr-only">{handsInView ? ", hands in view" : ", no hands in view"}</span>
           </div>
         </div>

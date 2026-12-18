@@ -24,7 +24,13 @@ export function Conversation({ log }: { log: RelayMessage[] }) {
             <li key={`${m.ts}-${m.direction}`} className={caller ? "line caller" : "line signer"}>
               <span className="who">{caller ? "Caller" : "Signer"}</span>
               <p className="words">{m.text}</p>
-              {glosses?.length ? <p className="gloss-line">{glosses.join(" ")}</p> : null}
+              {glosses?.length ? (
+                <p className="gloss-line">
+                  {glosses.map((g, n) => (
+                    <span key={n}>{g}</span>
+                  ))}
+                </p>
+              ) : null}
             </li>
           );
         })}
