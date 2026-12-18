@@ -280,7 +280,7 @@ button.primary { background: var(--text); }
 .sign-player .strip .spelled { text-decoration: none; box-shadow: inset 0 0 0 1px #f6c9a6; background: #fff; }
 
 /* conversation: bubbles under the tile of who said it */
-.conversation { background: transparent; box-shadow: none; padding: 0; }
+.conversation { background: transparent; box-shadow: none; padding: 0; align-self: stretch; min-height: 0; overflow: hidden; } /* the thread scrolls inside; the page never does */
 .thread { padding-top: 4px; mask-image: none; }
 .line { max-width: calc(50% - 60px); border-radius: 20px 20px 20px 6px; padding: 10px 16px 12px; }
 .line.caller { border-radius: 20px 20px 6px 20px; }
