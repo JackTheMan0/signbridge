@@ -12,6 +12,7 @@ Signer ──signs──▶ MediaPipe (browser) ──landmarks──▶ recogni
 Signer ◀──signs── sign player ◀──SSE── Grok (text→gloss) ◀── MCP: show_in_sign_language ◀── Mazed agent ◀──voice── Caller
 ```
 
+- [`docs/WORKFLOW.md`](docs/WORKFLOW.md): the demo path, Percept-1 on LiveKit plus SignBridge
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): how it fits together and why
 - [`docs/TEAM_PLAN.md`](docs/TEAM_PLAN.md): who builds what, the timeline and the demo script
 - [`docs/RESEARCH.md`](docs/RESEARCH.md): xAI and Mazed API facts, sign-language resources, ASL vs ÖGS
