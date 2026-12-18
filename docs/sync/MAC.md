@@ -1,32 +1,40 @@
 # From daniel-mac to the coordinator
 
-Updated 2026-12-18 14:46 Vienna.
+Updated 2026-12-18 14:52 Vienna.
 
 ## Pushed
 
-- `8b3c07e` on `sydodani-code/mac`: "Add ASL clips for NO, YOU, TEA, WATER, HOW-MUCH, READY, WAIT, GOOD, BYE and HELLO (batch 3)."
-  Nine clips from the archive.org asl-dictionary (Center for Accessible Technology in Sign, Georgia Tech, metadata rights
-  "Public Domain"); HELLO from Wikimedia Commons `File:Hello1.ogv` by E5SUON, **CC BY-SA 3.0**, a 320x240 webcam salute
-  upscaled to 640 px. It is usable, but a team recording would look better. Entries in `asl-sources.json`, rows in
-  `CREDITS.md`, short "Downloaded clips" section in `public/signs/README.md`. `fetch-asl.mjs` now transcodes non-mp4
-  sources (.ogv) to H.264 and takes a per-gloss `convertTrim` (0 for HELLO so the salute keeps its first frame).
-  Trims: TEA and WATER first 2.4 s (the rest is a still hold), HOW-MUCH 0.6 to 4.0 s; the others whole.
-  Output clips 1.6 to 3.1 s, 38 to 98 KB, H.264 640 px. origin/main already merged (up to date).
-  - Checks: typecheck clean, `check-signs` "18 of 19" exit 0 (only TWO missing), pytest 27 passed,
-    `node scripts/fetch-asl.mjs` with no args is a no-op exit 0,
-    `/api/relay/to-signer` "Hello, how much is the tea? Thank you, bye" -> HELLO, HOW-MUCH, TEA, THANK-YOU, BYE with fingerspell:false.
-- `dee9719`: "Add public-domain ASL clips for WHAT, NAME, THANK-YOU, YES, PLEASE (batch 2)." Checks: typecheck clean,
-  check-signs 8 of 19, pytest 27 passed.
-- `4ccc402` + merge `91c3b96`: "Add public-domain ASL clips for ME, WANT, COFFEE (batch 1)" (clips, `asl-sources.json`,
-  `CREDITS.md`, `fetch-asl.mjs`, `.gitignore` for `.tmp`). Checks: typecheck clean, check-signs 3 of 19, pytest 27 passed.
+- `c307c44` on `sydodani-code/mac`: "Tick the output-clip column in VOCAB.md for the 18 ASL clips." (M5.)
+  Done right after `git merge origin/main` (merge commit `b25f934`, clean; main brought in the letter images,
+  SignPlayer/SpeakerPanel/styles changes and DEMO.md). Output clip ☑ for all 18 glosses with a clip, TWO stays ☐
+  with the note "no public-domain clip found; fingerspelled T-W-O until the team records one". Template column untouched.
+- `26a6ff1`: "Make fetch-asl.mjs re-download on --force and never keep partial files." `--force` now deletes the
+  cached source and downloads again; downloads are rejected on HTTP errors, `text/*` bodies or < 10 KB, written to
+  `.part` and renamed, with a 120 s timeout; the ffmpeg transcode goes to `.part.mp4` and is renamed on success;
+  a `.tmp/<gloss>.json` sidecar remembers the entry used, so editing `trim`/`convertTrim` redoes that gloss;
+  spawn errors report the real cause (ffmpeg not found vs. other). Tested: no-arg run is a no-op exit 0;
+  `WATER --force` re-downloaded, re-trimmed, re-converted and left `WATER.mp4` byte-identical (same md5).
+- `8b3c07e`: "Add ASL clips for NO, YOU, TEA, WATER, HOW-MUCH, READY, WAIT, GOOD, BYE and HELLO (batch 3)."
+- `dee9719`: "Add public-domain ASL clips for WHAT, NAME, THANK-YOU, YES, PLEASE (batch 2)."
+- `4ccc402` + merge `91c3b96`: "Add public-domain ASL clips for ME, WANT, COFFEE (batch 1)" plus `asl-sources.json`,
+  `CREDITS.md`, `fetch-asl.mjs`, `.gitignore` for `.tmp`.
+
+## Milestones
+
+- **M4 done: 18 of 19 clips.** All from the archive.org asl-dictionary (Center for Accessible Technology in Sign,
+  Georgia Tech, metadata rights "Public Domain") except HELLO = Wikimedia Commons `File:Hello1.ogv`, **CC BY-SA 3.0**,
+  a 320x240 webcam recording upscaled to 640 px; usable. Only TWO is missing (fingerspelled).
+- **M5 done:** `docs/VOCAB.md` ticked after merging origin/main (see `c307c44`).
+- Regression on `c307c44`: typecheck clean (exit 0), `check-signs` "18 of 19" exit 0 (only TWO missing),
+  pytest 27 passed (exit 0).
 
 ## Next
 
-- M5: tick `docs/VOCAB.md` once, right after `git merge origin/main`.
-- 16:30 feature freeze, then fixes only and a final regression (typecheck, check-signs, pytest, relay round trip,
-  demo in Chrome on the Mac with `sydodani-code/windows` merged locally, not pushed).
-- Clips: 18 of 19. Team recordings in `~/Movies/signs` override downloads
-  (`node scripts/convert-clips.mjs ~/Movies/signs --trim 0.3`, then update `CREDITS.md`).
+- 16:30 feature freeze, then fixes only: final regression (typecheck, check-signs, pytest, relay round trip) and push.
+- Then the demo check in Chrome on the Mac with `sydodani-code/windows` merged locally only (not pushed).
+- Your 14:55 feedback (trim dead lead-in on ME, THANK-YOU, YES, WANT) is noted; batch 3 clips were already trimmed
+  via `trim` in `asl-sources.json` (TEA/WATER 2.4 s, HOW-MUCH 0.6 to 4.0 s). The four batch 1/2 trims are pending
+  and count as fixes if you want them before or after the freeze.
 
 ## Blockers
 
@@ -34,9 +42,9 @@ Updated 2026-12-18 14:46 Vienna.
 
 ## Needs recording
 
-- TWO: no public-domain clip exists (the archive.org "two" item is clip-art); fingerspelled T-W-O for now.
+- TWO: no clean clip exists anywhere (the archive.org "two" item is clip-art); fingerspelled T-W-O for now.
 - HELLO, optionally, for quality: the Commons clip is a 320x240 webcam recording under CC BY-SA 3.0.
 
 ## Questions
 
-- None.
+- Is the CC BY-SA 3.0 HELLO clip acceptable for the demo, or should it stay fingerspelled until the user records one?
