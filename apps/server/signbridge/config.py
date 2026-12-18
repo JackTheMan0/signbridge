@@ -21,6 +21,17 @@ GROK_TEXT_MODEL = os.getenv("GROK_TEXT_MODEL", "grok-4.20-0309-non-reasoning")
 GROK_VISION_MODEL = os.getenv("GROK_VISION_MODEL", "grok-4.7")
 GROK_TTS_VOICE = os.getenv("GROK_TTS_VOICE", "eve")
 
+# Claude stands in for Grok's text and vision when no xAI key is set (not for TTS/STT).
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
+CLAUDE_EFFORT = os.getenv("CLAUDE_EFFORT", "low")  # low | medium | high: short, latency-bound calls
+
+
+
+def llm_provider() -> str:
+    """Which model translates: "grok" when its key is set, else "claude", else "" (rule-based)."""
+    return "grok" if XAI_API_KEY else ("claude" if ANTHROPIC_API_KEY else "")
+
 # Which sign language we translate. Templates live in data/signs/<SIGN_LANGUAGE>/<GLOSS>/*.json
 SIGN_LANGUAGE = os.getenv("SIGN_LANGUAGE", "ASL")  # or "OGS" (Austrian Sign Language)
 SPOKEN_LANGUAGE = os.getenv("SPOKEN_LANGUAGE", "en")  # "de" for ÖGS <-> German

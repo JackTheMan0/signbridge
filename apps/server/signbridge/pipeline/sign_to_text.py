@@ -52,7 +52,7 @@ def recognise(
         guess = recognise_asl(frames)
         if guess:
             return Recognition(guess.gloss, guess.confidence, "kaggle")
-    if not keyframes or not config.XAI_API_KEY:
+    if not keyframes or not config.llm_provider():
         return Recognition(None, 0.0, "none")
     answer = grok.see(
         VISION_SYSTEM.format(lang=config.SIGN_LANGUAGE),

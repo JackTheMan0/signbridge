@@ -67,6 +67,7 @@ def health() -> dict[str, Any]:
         "clips": clips,
         "translator": "grok",
         "grok": bool(config.XAI_API_KEY),
+        "llm": config.llm_provider() or None,  # "grok", "claude", or none (rule-based)
         "mazed": bool(config.MAZED_API_KEY),
         "text_model": config.GROK_TEXT_MODEL,
         "asl_model": available(),
@@ -110,7 +111,7 @@ def _sign_tokens(text: str) -> list[dict[str, Any]]:
 
 def _sentence(glosses: list[str], context: str) -> tuple[str, str]:
     """Glosses -> (English sentence, source). Falls back to the glosses read as words."""
-    if config.XAI_API_KEY:
+    if config.llm_provider():
         try:
             text = sign_to_text.compose(glosses, context).strip()
             if text:
