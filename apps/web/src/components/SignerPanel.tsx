@@ -203,14 +203,76 @@ export function SignerPanel() {
   );
 }
 
+// MediaPipe's 21 hand landmarks: 0 is the wrist, then four joints per finger from thumb (1-4) to
+// little finger (17-20). Each finger is drawn as a chain from the palm out, and the palm closes the
+// knuckles (5, 9, 13, 17) back to the wrist.
+const FINGERS: readonly (readonly number[])[] = [
+  [0, 1, 2, 3, 4],
+  [5, 6, 7, 8],
+  [9, 10, 11, 12],
+  [13, 14, 15, 16],
+  [17, 18, 19, 20],
+];
+const PALM = [0, 5, 9, 13, 17, 0] as const;
+const TIPS = new Set([4, 8, 12, 16, 20]);
+// The signer's colour from the page theme (--signer), read once. Fallback if the variable is missing.
+let signerColour: string | undefined;
+const signer = (el: Element) =>
+  (signerColour ??= getComputedStyle(el).getPropertyValue("--signer").trim() || "#16a34a");
+
 function draw(c: HTMLCanvasElement, v: HTMLVideoElement, f: Frame) {
-  c.width = v.videoWidth;
-  c.height = v.videoHeight;
+  // Resizing a canvas clears and reallocates it, so only do it when the camera size changes.
+  if (c.width !== v.videoWidth || c.height !== v.videoHeight) {
+    c.width = v.videoWidth;
+    c.height = v.videoHeight;
+  }
   const g = c.getContext("2d")!;
   g.clearRect(0, 0, c.width, c.height);
-  for (const [hand, colour] of [[f.left, "#4ade80"], [f.right, "#4ade80"]] as const) {
+  const green = signer(c);
+  const unit = c.width / 640; // line weights are tuned for the 640 px camera feed
+  for (const hand of [f.left, f.right]) {
     if (!hand) continue;
-    g.fillStyle = colour;
-    for (const [x, y] of hand) g.fillRect(x * c.width - 3, y * c.height - 3, 6, 6);
+    const at = (i: number): [number, number] => [hand[i][0] * c.width, hand[i][1] * c.height];
+    const path = (chain: readonly number[]) => {
+      g.beginPath();
+      chain.forEach((i, n) => (n ? g.lineTo(...at(i)) : g.moveTo(...at(i))));
+    };
+    g.lineCap = "round";
+    g.lineJoin = "round";
+
+    // The palm: a light tinted shape, so the hand reads as one object rather than loose sticks.
+    path(PALM);
+    g.globalAlpha = 0.18;
+    g.fillStyle = green;
+    g.fill();
+    g.globalAlpha = 1;
+
+    // Every bone twice: a soft white outline first, then the green line on top. That keeps the
+    // skeleton visible on dark sleeves and bright walls alike.
+    const bones = [PALM, ...FINGERS];
+    g.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    g.lineWidth = 6.5 * unit;
+    for (const chain of bones) {
+      path(chain);
+      g.stroke();
+    }
+    g.strokeStyle = green;
+    g.lineWidth = 3.5 * unit;
+    for (const chain of bones) {
+      path(chain);
+      g.stroke();
+    }
+
+    // The joints: white dots ringed in green, filled green and a little larger at the fingertips.
+    g.lineWidth = 2 * unit;
+    for (let i = 0; i < hand.length; i++) {
+      const [x, y] = at(i);
+      g.beginPath();
+      g.arc(x, y, (TIPS.has(i) ? 5 : 3.5) * unit, 0, Math.PI * 2);
+      g.fillStyle = TIPS.has(i) ? green : "#ffffff";
+      g.fill();
+      g.strokeStyle = TIPS.has(i) ? "#ffffff" : green;
+      g.stroke();
+    }
   }
 }
