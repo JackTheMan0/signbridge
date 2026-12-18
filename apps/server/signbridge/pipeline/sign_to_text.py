@@ -2,7 +2,8 @@
 
 1. Template recogniser (DTW over MediaPipe landmarks): fast, cheap, accurate for the
    vocabulary we recorded.
-2. ASL only: the MIT 250-sign model when a template misses (see recognizer/kaggle_asl.py).
+2. ASL only, and only with ASL_MODEL=on: the MIT 250-sign model when a template misses
+   (see recognizer/kaggle_asl.py and config.ASL_MODEL for why it is off by default).
 3. Grok vision fallback on sampled keyframes when nothing else recognises the clip.
 3. Grok composes the gloss stream into a fluent spoken-language sentence. Sign languages
    have their own grammar (topic-comment order, no articles, tense by time markers), so a
@@ -23,7 +24,7 @@ from .spoken import compose_glosses
 class Recognition:
     gloss: str | None
     confidence: float
-    source: str  # "template" | "kaggle" | "grok" | "none"
+    source: str  # "template" | "kaggle" | "grok" | "rest" | "none"
 
 
 VISION_SYSTEM = (
@@ -40,13 +41,20 @@ COMPOSE_SYSTEM = (
 )
 
 
+REST_GLOSSES = frozenset({"PAUSE"})
+
+
 def recognise(
     rec: TemplateRecognizer, frames: Sequence[dict[str, Any]], keyframes: Sequence[str]
 ) -> Recognition:
     match = rec.recognise(frames)
+    if match and match.gloss in REST_GLOSSES:
+        # Recorded takes of resting hands. Matching one means "no sign": it must not reach the
+        # sentence ("It's a pause."), and it keeps a rest from matching a real sign instead.
+        return Recognition(None, match.confidence, "rest")
     if match:
         return Recognition(match.gloss, match.confidence, "template")
-    if config.SIGN_LANGUAGE.upper() == "ASL":
+    if config.ASL_MODEL and config.SIGN_LANGUAGE.upper() == "ASL":
         from ..recognizer.kaggle_asl import recognise_asl
 
         guess = recognise_asl(frames)

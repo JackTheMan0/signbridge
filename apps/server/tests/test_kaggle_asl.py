@@ -52,8 +52,30 @@ def test_recorded_template_wins_over_the_asl_model(monkeypatch):
     assert result.gloss == "COFFEE" and result.source == "template"
 
 
-def test_asl_model_loads_and_the_api_reports_it():
+def test_asl_model_is_off_by_default(monkeypatch):
     from fastapi.testclient import TestClient
+
+    from signbridge import config
+    from signbridge.main import app
+
+    monkeypatch.setattr(config, "ASL_MODEL", False)
+
+    def boom(_frames):
+        raise AssertionError("the 250-sign model must not run unless ASL_MODEL=on")
+
+    monkeypatch.setattr("signbridge.recognizer.kaggle_asl.recognise_asl", boom)
+    frames = [{"t": i * 33, "face": None, "left": None, "right": _hand(0.2 + i * 0.01), "pose": _pose()} for i in range(12)]
+    result = sign_to_text.recognise(TemplateRecognizer(), frames, [])
+    assert result.gloss is None and result.source == "none"
+    assert TestClient(app).get("/api/health").json()["asl_model"] is False
+
+
+def test_asl_model_loads_and_the_api_reports_it(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from signbridge import config
+
+    monkeypatch.setattr(config, "ASL_MODEL", True)
 
     from signbridge.main import app, recogniser
     from signbridge.recognizer.kaggle_asl import available
@@ -76,3 +98,12 @@ def test_asl_model_loads_and_the_api_reports_it():
     if body["source"] == "kaggle":
         assert body["gloss"]
         assert 0.05 <= body["confidence"] <= 1
+
+
+def test_a_resting_take_is_no_sign():
+    frames = [{"t": i * 33, "face": None, "left": None, "right": _hand(0.2 + i * 0.01), "pose": _pose()} for i in range(12)]
+    rec = TemplateRecognizer()
+    for _ in range(3):
+        rec.add("PAUSE", frames)
+    result = sign_to_text.recognise(rec, frames, [])
+    assert result.gloss is None and result.source == "rest"

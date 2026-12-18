@@ -45,4 +45,11 @@ SIGN_CLIP_DIR = Path(os.getenv("SIGN_CLIP_DIR", ROOT / "apps" / "web" / "public"
 # takes that 0.873 rejected and adds no false accepts.
 REJECT_DISTANCE = float(os.getenv("REJECT_DISTANCE", "2.825"))
 
+# The 250-sign ASL model (recognizer/kaggle_asl.py) runs when no template matches. Off by default:
+# on the team's 204 recorded webcam takes it named the right sign 0 times, including the 11 glosses
+# it knows (BYE: 0 of 21), and at its 0.05 threshold it accepted a wrong sign for 185 of them and
+# for all 10 resting-hand (PAUSE) takes. That is the "It's an arm." bug in issue #15.
+# Set ASL_MODEL=on to try it anyway.
+ASL_MODEL = os.getenv("ASL_MODEL", "off").strip().lower() in {"1", "on", "true", "yes"}
+
 MAZED_API_KEY = os.getenv("MAZED_API_KEY", "")
