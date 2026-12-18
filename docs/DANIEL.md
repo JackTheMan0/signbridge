@@ -1,5 +1,14 @@
 # Daniel's lane: sign output and demo UI
 
+> **State at hand-in (18 Dec, 17:45).** These are the working notes from the afternoon; the lane split below
+> is how the work was organised, not open tasks. What shipped from this lane, all on `main`:
+> the sign player (`SignPlayer.tsx`: captions under the clip, gapless clips, held last sign, fullscreen,
+> fingerspelling with ASL handshape images, no request for clips that don't exist), the demo page design,
+> **25 ASL clips** (public domain except one CC BY-SA; credits in `apps/web/public/signs/CREDITS.md`),
+> the clip tools (`check-signs.mjs`, `convert-clips.mjs`, `fetch-asl.mjs`), the "Teach & type" button,
+> Claude as an optional backup translator, and the demo scripts (`docs/DEMO.md`, `docs/DEMO-PHARMACY.md`).
+
+
 This is the `sydodani-code` lane from [`TEAM_PLAN.md`](TEAM_PLAN.md), split into three sub-lanes so
 three workers never edit the same file. Each worker reads this page and `WORKFLOW.md` before editing.
 
