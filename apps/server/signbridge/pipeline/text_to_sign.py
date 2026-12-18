@@ -1,0 +1,70 @@
+"""Text -> sign tokens.
+
+Grok rewrites the sentence in sign-language gloss order, restricted to the signs we can
+actually show (the clip library). Anything else (names, places) is fingerspelled.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable
+
+from .. import config, grok
+
+SYSTEM = (
+    "You translate spoken {spoken} into {lang} gloss order (topic-comment, time first, "
+    "no articles or copulas). You may ONLY use glosses from this vocabulary: {vocab}. "
+    "For names or words with no sign in the vocabulary, emit them for fingerspelling. "
+    'Return JSON: {{"tokens": [{{"gloss": "ME", "fingerspell": false}}, ...]}}. '
+    "Keep the meaning; drop filler words."
+)
+
+
+@dataclass
+class SignToken:
+    gloss: str
+    fingerspell: bool
+
+
+def available_glosses(clip_dir: Path, templates: Iterable[str] = ()) -> list[str]:
+    """Signs we can render: every <GLOSS>.mp4 in the clip folder (plus recorded templates)."""
+    clips = {p.stem.upper() for p in clip_dir.glob("*.mp4")} if clip_dir.exists() else set()
+    return sorted(clips | {t.upper() for t in templates})
+
+
+FILLER = {"A", "AN", "THE", "IS", "ARE", "AM", "BE", "TO", "OF", "DER", "DIE", "DAS", "EIN", "EINE", "IST"}
+
+
+def translate(text: str, vocab: list[str]) -> list[SignToken]:
+    """Grok translation, falling back to word-by-word if there is no key or the call fails."""
+    if not config.XAI_API_KEY:
+        return word_by_word(text, vocab)
+    try:
+        raw = grok.complete_json(
+            SYSTEM.format(spoken=config.SPOKEN_LANGUAGE, lang=config.SIGN_LANGUAGE, vocab=", ".join(vocab) or "(empty)"),
+            text,
+        )
+        return validate(raw, vocab) or word_by_word(text, vocab)
+    except Exception:  # noqa: BLE001 - a live demo must never go blank
+        return word_by_word(text, vocab)
+
+
+def word_by_word(text: str, vocab: list[str]) -> list[SignToken]:
+    """No-LLM fallback: known words become signs, filler is dropped, the rest is fingerspelled."""
+    known = set(vocab)
+    words = [w.strip(".,!?;:'\"").upper() for w in text.split()]
+    return [SignToken(w, w not in known) for w in words if w and w not in FILLER]
+
+
+def validate(raw: object, vocab: list[str]) -> list[SignToken]:
+    """Never trust the LLM blindly: anything not in the vocabulary becomes fingerspelling."""
+    known = set(vocab)
+    items = raw.get("tokens", []) if isinstance(raw, dict) else raw if isinstance(raw, list) else []
+    out: list[SignToken] = []
+    for it in items:
+        gloss = str(it.get("gloss", "") if isinstance(it, dict) else it).strip().upper()
+        if not gloss:
+            continue
+        out.append(SignToken(gloss, gloss not in known))
+    return out

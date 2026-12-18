@@ -1,0 +1,64 @@
+"""Sign -> text.
+
+1. Template recogniser (DTW over MediaPipe landmarks): fast, cheap, accurate for the
+   vocabulary we recorded.
+2. Grok vision fallback on sampled keyframes when the recogniser rejects a clip.
+3. Grok composes the gloss stream into a fluent spoken-language sentence. Sign languages
+   have their own grammar (topic-comment order, no articles, tense by time markers), so a
+   word-for-word gloss would sound broken; the LLM does the grammar.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Sequence
+
+from .. import config, grok
+from ..recognizer import TemplateRecognizer
+
+
+@dataclass
+class Recognition:
+    gloss: str | None
+    confidence: float
+    source: str  # "template" | "grok" | "none"
+
+
+VISION_SYSTEM = (
+    "You are an expert {lang} interpreter. You see keyframes, in order, of one person "
+    "producing ONE isolated sign. Reply with the single English gloss in CAPS (e.g. HELLO), "
+    "or UNKNOWN if you cannot tell. If the vocabulary list is non-empty, prefer a gloss from it."
+)
+
+COMPOSE_SYSTEM = (
+    "You convert a stream of {lang} glosses into one natural {spoken} sentence spoken by the "
+    "signer in the first person. Sign grammar differs from spoken grammar: reorder, add "
+    "articles, infer tense and questions. Do not add facts that are not in the glosses. "
+    "Reply with the sentence only."
+)
+
+
+def recognise(
+    rec: TemplateRecognizer, frames: Sequence[dict[str, Any]], keyframes: Sequence[str]
+) -> Recognition:
+    match = rec.recognise(frames)
+    if match:
+        return Recognition(match.gloss, match.confidence, "template")
+    if not keyframes or not config.XAI_API_KEY:
+        return Recognition(None, 0.0, "none")
+    answer = grok.see(
+        VISION_SYSTEM.format(lang=config.SIGN_LANGUAGE),
+        f"Vocabulary: {', '.join(rec.vocabulary) or '(none)'}",
+        list(keyframes)[:6],
+    )
+    gloss = answer.strip().split()[0].strip(".,").upper() if answer.strip() else "UNKNOWN"
+    if gloss == "UNKNOWN":
+        return Recognition(None, 0.0, "none")
+    return Recognition(gloss, 0.5, "grok")
+
+
+def compose(glosses: Sequence[str], context: str = "") -> str:
+    user = " ".join(glosses)
+    if context:
+        user = f"Conversation so far:\n{context}\n\nGlosses: {user}"
+    return grok.complete(COMPOSE_SYSTEM.format(lang=config.SIGN_LANGUAGE, spoken=config.SPOKEN_LANGUAGE), user)
