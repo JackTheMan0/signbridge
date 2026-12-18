@@ -171,6 +171,10 @@
     "item_or_page_url": "https://commons.wikimedia.org/wiki/File:Hello1.ogv",
     "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Hello1.ogv",
     "licence": "CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), author E5SUON",
-    "convertTrim": 0
+    "convertTrim": 0,
+    "trim": {
+      "start": 0.15,
+      "duration": 2.25
+    }
   }
 }
