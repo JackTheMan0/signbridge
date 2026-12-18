@@ -1,0 +1,9 @@
+{
+  "dataset": "ASL Citizen",
+  "what_is_loaded": "lexicon.txt, 200 isolated ASL glosses. Landmark clips are generated beside the repo under data/corpora/asl-citizen and are not used as recogniser templates.",
+  "why_not_templates": "With two examples per gloss, nearest-template matching does not separate these signs. Loading them into the live recogniser would label the wrong sign.",
+  "processed_from": "https://huggingface.co/datasets/SharoonArshad/asl-citizen-processed-200",
+  "original": "https://www.microsoft.com/en-us/research/project/asl-citizen/",
+  "license": "CC BY-NC-SA 4.0 for the processed keypoints. Commercial use of the original ASL Citizen videos needs permission from Microsoft.",
+  "importer": "apps/server/scripts/import_asl_citizen.py"
+}
