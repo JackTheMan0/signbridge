@@ -24,7 +24,7 @@ from .spoken import compose_glosses
 class Recognition:
     gloss: str | None
     confidence: float
-    source: str  # "template" | "kaggle" | "grok" | "none"
+    source: str  # "template" | "kaggle" | "grok" | "rest" | "none"
 
 
 VISION_SYSTEM = (
@@ -41,10 +41,17 @@ COMPOSE_SYSTEM = (
 )
 
 
+REST_GLOSSES = frozenset({"PAUSE"})
+
+
 def recognise(
     rec: TemplateRecognizer, frames: Sequence[dict[str, Any]], keyframes: Sequence[str]
 ) -> Recognition:
     match = rec.recognise(frames)
+    if match and match.gloss in REST_GLOSSES:
+        # Recorded takes of resting hands. Matching one means "no sign": it must not reach the
+        # sentence ("It's a pause."), and it keeps a rest from matching a real sign instead.
+        return Recognition(None, match.confidence, "rest")
     if match:
         return Recognition(match.gloss, match.confidence, "template")
     if config.ASL_MODEL and config.SIGN_LANGUAGE.upper() == "ASL":

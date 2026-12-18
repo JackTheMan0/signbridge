@@ -82,6 +82,7 @@ export function SignerPanel() {
         return;
       }
       const r = await recogniseSign(frames, shots);
+      if (r.source === "rest") return; // resting hands: not a sign, nothing to say
       if (!r.gloss) return setStatus("Didn't catch that sign. Try it again, a little slower.");
       setStatus(`Read ${r.gloss}, ${(r.confidence * 100).toFixed(0)}% sure`);
       if (!glossBuf.current.length) setSentence("");

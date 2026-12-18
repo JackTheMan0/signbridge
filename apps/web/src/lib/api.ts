@@ -5,7 +5,7 @@ import type { Frame } from "./landmarks";
 export interface Recognition {
   gloss: string | null;
   confidence: number;
-  source: "template" | "kaggle" | "grok" | "none";
+  source: "template" | "kaggle" | "grok" | "rest" | "none";
 }
 
 export interface SignToken {

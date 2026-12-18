@@ -98,3 +98,12 @@ def test_asl_model_loads_and_the_api_reports_it(monkeypatch):
     if body["source"] == "kaggle":
         assert body["gloss"]
         assert 0.05 <= body["confidence"] <= 1
+
+
+def test_a_resting_take_is_no_sign():
+    frames = [{"t": i * 33, "face": None, "left": None, "right": _hand(0.2 + i * 0.01), "pose": _pose()} for i in range(12)]
+    rec = TemplateRecognizer()
+    for _ in range(3):
+        rec.add("PAUSE", frames)
+    result = sign_to_text.recognise(rec, frames, [])
+    assert result.gloss is None and result.source == "rest"
