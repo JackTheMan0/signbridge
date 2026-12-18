@@ -24,7 +24,7 @@ button { background: #2563eb; color: white; border: 0; border-radius: 6px; paddi
 /* --- Sign player (SignPlayer.tsx, sydodani-code lane). Keep these rules together. --- */
 .sign-player { position: relative; background: #000; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
 /* Clip area on top, caption bar below it: captions never cover the hands, whatever the clip's aspect. */
-.sign-player .screen { position: relative; flex: none; aspect-ratio: 4 / 3; max-height: 56vh; display: grid; place-items: center; overflow: hidden; }
+.sign-player .screen { position: relative; flex: none; aspect-ratio: 4 / 3; max-height: 48vh; display: grid; place-items: center; overflow: hidden; }
 .sign-player::after { content: ""; position: absolute; inset: 0; border-radius: 8px; border: 4px solid transparent; pointer-events: none; z-index: 3; transition: border-color 0.2s; }
 .sign-player.caller::after { border-color: #60a5fa; }
 .sign-player.signer::after { border-color: #4ade80; }
@@ -43,12 +43,13 @@ button { background: #2563eb; color: white; border: 0; border-radius: 6px; paddi
 .sign-player .speaker.idle { background: #1f2937; color: #9ca3af; }
 .sign-player .speaker.caller .dot, .sign-player .speaker.signer .dot { animation: sp-pulse 1s ease-in-out infinite; }
 .sign-player .replay { position: absolute; top: 12px; right: 12px; z-index: 4; }
-.sign-player .captions { position: relative; z-index: 2; min-height: 108px; box-sizing: border-box; padding: 10px 16px 14px; text-align: center; background: #05070c; border-top: 1px solid #1f2937; }
-.sign-player .now { font-size: clamp(28px, 5vw, 52px); font-weight: 800; letter-spacing: 0.04em; line-height: 1.1; min-height: 1.1em; }
+/* Fixed height in every state (idle, playing, finished, long sentences), so the page never jumps or scrolls. */
+.sign-player .captions { position: relative; z-index: 2; height: 132px; box-sizing: border-box; padding: 8px 16px 10px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; text-align: center; background: #05070c; border-top: 1px solid #1f2937; }
+.sign-player .now { font-size: clamp(28px, 5vw, 52px); font-weight: 800; letter-spacing: 0.04em; line-height: 1.1; min-height: 1.1em; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sign-player .now .cur { color: #fbbf24; }
-.sign-player .now.all { font-size: clamp(22px, 3.6vw, 36px); letter-spacing: 0.02em; }
-.sign-player .said { font-size: clamp(16px, 2.4vw, 24px); margin-top: 6px; color: #f3f4f6; }
-.sign-player .strip { min-height: 1.4em; margin-top: 8px; font-family: ui-monospace, monospace; font-size: 13px; color: #9ca3af; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; }
+.sign-player .now.all { font-size: clamp(22px, 3.6vw, 36px); letter-spacing: 0.02em; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.sign-player .said { flex: none; font-size: clamp(16px, 2.4vw, 22px); margin-top: 4px; color: #f3f4f6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sign-player .strip { flex: none; height: 1.4em; margin-top: 8px; font-family: ui-monospace, monospace; font-size: 13px; color: #9ca3af; display: flex; flex-wrap: nowrap; justify-content: safe center; gap: 4px 10px; overflow: hidden; white-space: nowrap; }
 .sign-player .strip .cur { color: #fbbf24; font-weight: 700; }
 .sign-player .strip .spelled { text-decoration: underline dotted; }
 @keyframes sp-pop { from { transform: scale(0.85); opacity: 0.4; } to { transform: none; opacity: 1; } }

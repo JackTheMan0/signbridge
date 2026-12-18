@@ -34,7 +34,9 @@ interface Props {
 
 export function SignPlayer({ tokens, sentence, speaker }: Props) {
   const [i, setI] = useState(0); // current token
-  const [k, setK] = useState(0); // current letter while fingerspelling
+  // Current letter while fingerspelling, tagged with its token so a letter index from the previous
+  // token (or the previous run, on Replay) never paints for a frame before the effect resets it.
+  const [spell, setSpell] = useState({ at: -1, k: 0 });
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set()); // glosses whose clip won't load
   const [, rerender] = useState(0);
   // Gloss whose first frame each slot has decoded. A slot becomes visible only then, so a clip that is
@@ -51,12 +53,13 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   if (shown !== tokens) {
     setShown(tokens);
     setI(0);
-    setK(0);
+    setSpell({ at: -1, k: 0 });
   }
 
   const isClip = (t: SignToken | undefined) => !!t && !t.fingerspell && !failed.has(t.gloss);
   const tok = tokens[i];
   const playingClip = isClip(tok);
+  const k = spell.at === i ? spell.k : 0;
   const finished = tokens.length > 0 && i >= tokens.length;
   // The token on screen: the current one, or the last one held when the sentence has finished,
   // so the player shows the final frame or letter instead of going black.
@@ -89,14 +92,13 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
     if (!tok || playingClip) return;
     const n = lettersOf(tok.gloss).length;
     if (n === 0) return advanceFrom(i);
-    setK(0);
     let step = 0;
     const id = window.setInterval(() => {
       step += 1;
       if (step >= n) {
         window.clearInterval(id);
         advanceFrom(i);
-      } else setK(step);
+      } else setSpell({ at: i, k: step });
     }, LETTER_MS);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -105,7 +107,8 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   const who: Speaker = speaker ?? (tok ? "caller" : "idle");
   const letters = tok && !playingClip ? lettersOf(tok.gloss) : [];
   const shownLetters = tokens[shownIdx] && !shownClip ? lettersOf(tokens[shownIdx].gloss) : [];
-  const letter = shownLetters[finished ? shownLetters.length - 1 : Math.min(k, shownLetters.length - 1)];
+  const shownK = finished ? shownLetters.length - 1 : Math.min(k, shownLetters.length - 1);
+  const letter = shownLetters[shownK];
 
   return (
     <div className={`sign-player ${who}`}>
@@ -134,7 +137,7 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
         })}
 
         {letter && (
-          <div className="hand" key={`${shownIdx}-${k}`}>
+          <div className="hand" key={`${shownIdx}-${shownK}`}>
             {letterImages.get(letter) ? <div className="letter-tag">{letter}</div> : <div className="letter">{letter}</div>}
             {letterImages.get(letter) !== false && (
               <img
@@ -159,7 +162,14 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
         </div>
 
         {finished && (
-          <button className="replay" type="button" onClick={() => setI(0)}>
+          <button
+            className="replay"
+            type="button"
+            onClick={() => {
+              setI(0);
+              setSpell({ at: -1, k: 0 });
+            }}
+          >
             ↻ Replay
           </button>
         )}
