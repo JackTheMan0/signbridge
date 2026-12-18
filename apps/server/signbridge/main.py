@@ -104,6 +104,11 @@ def _sentence(glosses: list[str], context: str) -> tuple[str, str]:
                 return text, "grok"
         except Exception:  # noqa: BLE001 - a live call must never go silent
             pass
+    # Café vocabulary speaks as a normal sentence with no xAI key. Anything outside
+    # that list is still read out as words, so the call never goes silent.
+    spoken = sign_to_text.compose_without_grok(glosses)
+    if spoken:
+        return spoken, "fallback"
     words = " ".join(g.replace("-", " ").lower() for g in glosses).strip()
     return (words[:1].upper() + words[1:] + "." if words else ""), "fallback"
 

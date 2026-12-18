@@ -89,7 +89,7 @@ def test_relay_never_goes_blank_when_grok_fails(grok_on, monkeypatch):
     assert [t["gloss"] for t in tokens] == ["YOUR", "TABLE", "READY"]  # word by word, filler dropped
 
     r = c.post("/api/relay/from-signer", json={"glosses": ["THANK-YOU", "BYE"]}).json()
-    assert r["text"] == "Thank you bye." and r["source"] == "fallback"
+    assert r["text"] == "Thank you. Bye." and r["source"] == "fallback"
 
 
 def test_relay_rejects_empty_lines(grok_on):

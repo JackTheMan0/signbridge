@@ -6,6 +6,7 @@ actually show (the clip library). Anything else (names, places) is fingerspelled
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
@@ -37,17 +38,96 @@ FILLER = {"A", "AN", "THE", "IS", "ARE", "AM", "BE", "TO", "OF", "DER", "DIE", "
 
 
 def translate(text: str, vocab: list[str]) -> list[SignToken]:
-    """Grok translation, falling back to word-by-word if there is no key or the call fails."""
-    if not config.XAI_API_KEY:
-        return word_by_word(text, vocab)
-    try:
-        raw = grok.complete_json(
-            SYSTEM.format(spoken=config.SPOKEN_LANGUAGE, lang=config.SIGN_LANGUAGE, vocab=", ".join(vocab) or "(empty)"),
-            text,
-        )
-        return validate(raw, vocab) or word_by_word(text, vocab)
-    except Exception:  # noqa: BLE001 - a live demo must never go blank
-        return word_by_word(text, vocab)
+    """Grok translation. Without a key, or if Grok fails: café phrases, then word-by-word."""
+    if config.XAI_API_KEY:
+        try:
+            raw = grok.complete_json(
+                SYSTEM.format(spoken=config.SPOKEN_LANGUAGE, lang=config.SIGN_LANGUAGE, vocab=", ".join(vocab) or "(empty)"),
+                text,
+            )
+            parsed = validate(raw, vocab)
+            if parsed:
+                return parsed
+        except Exception:  # noqa: BLE001 - a live demo must never go blank
+            pass
+    return cafe_glosses(text, vocab) or word_by_word(text, vocab)
+
+
+# Spoken English -> glosses for any sentence we can cover with the café vocabulary.
+# A lowercase word we do not know ("table") keeps the word-by-word path. A capitalised
+# unknown ("Anna") is fingerspelled, which is what a name should do.
+_WORD = {
+    "hi": "HELLO", "hello": "HELLO",
+    "thanks": "THANK-YOU", "thank": "THANK-YOU",
+    "please": "PLEASE",
+    "yes": "YES", "yeah": "YES", "no": "NO", "not": "NO", "don't": "NO", "dont": "NO",
+    "i": "ME", "i'm": "ME", "i'd": "ME", "me": "ME", "my": "ME",
+    "you": "YOU", "your": "YOU", "you'd": "YOU",
+    "want": "WANT", "like": "WANT", "wants": "WANT",
+    "coffee": "COFFEE", "coffees": "COFFEE",
+    "tea": "TEA", "teas": "TEA",
+    "water": "WATER",
+    "one": "ONE", "two": "TWO", "three": "THREE",
+    "name": "NAME",
+    "what": "WHAT", "what's": "WHAT",
+    "ready": "READY", "wait": "WAIT", "good": "GOOD",
+    "bye": "BYE", "goodbye": "BYE",
+}
+_GLOSS_ORDER = [
+    "HELLO", "YES", "NO", "ME", "YOU", "WHAT", "HOW-MUCH", "WANT",
+    "ONE", "TWO", "THREE", "COFFEE", "TEA", "WATER", "NAME",
+    "READY", "WAIT", "GOOD", "PLEASE", "THANK-YOU", "BYE",
+]
+_SKIP = {w.lower() for w in FILLER} | {
+    "sure", "okay", "ok", "well", "just", "so", "would", "can", "get",
+    "it's", "it", "that's", "that", "do", "does", "about", "for", "and",
+}
+
+
+def cafe_glosses(text: str, vocab: list[str]) -> list[SignToken] | None:
+    """English -> glosses. None when a lowercase word falls outside the vocabulary."""
+    raw_words = re.findall(r"[A-Za-z']+", text)
+    if not raw_words:
+        return None
+    lowered = [w.lower() for w in raw_words]
+    # "thank you" and "how much" are one sign each.
+    folded: list[tuple[str, str]] = []
+    i = 0
+    while i < len(lowered):
+        pair = " ".join(lowered[i:i + 2])
+        if pair in {"thank you", "how much"}:
+            folded.append((pair, raw_words[i]))
+            i += 2
+            continue
+        folded.append((lowered[i], raw_words[i]))
+        i += 1
+
+    glosses: list[str] = []
+    names: list[str] = []
+    for word, original in folded:
+        if word in _SKIP:
+            continue
+        if word in {"thank you", "how much"}:
+            glosses.append("THANK-YOU" if word == "thank you" else "HOW-MUCH")
+            continue
+        mapped = _WORD.get(word)
+        if mapped:
+            glosses.append(mapped)
+            continue
+        if original[:1].isupper() and word not in _WORD:
+            names.append(original.upper())
+            continue
+        return None
+    if not glosses and not names:
+        return None
+
+    known = set(vocab)
+
+    def tok(gloss: str) -> SignToken:
+        return SignToken(gloss, gloss not in known)
+
+    ordered = [g for g in _GLOSS_ORDER if g in set(glosses)]
+    return [tok(g) for g in ordered] + [tok(n) for n in names]
 
 
 def word_by_word(text: str, vocab: list[str]) -> list[SignToken]:
