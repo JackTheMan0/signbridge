@@ -16,3 +16,6 @@ dist/
 
 # os
 .DS_Store
+
+# clip sources (downloaded by apps/web/scripts/fetch-asl.mjs)
+apps/web/public/signs/.tmp/

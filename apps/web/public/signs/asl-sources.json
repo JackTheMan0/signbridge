@@ -1,0 +1,21 @@
+{
+  "ME": {
+    "title": "me",
+    "item_or_page_url": "https://archive.org/details/meASL",
+    "download_url": "https://archive.org/download/meASL/me.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+  },
+  "WANT": {
+    "title": "want,after",
+    "item_or_page_url": "https://archive.org/details/wantafterASL",
+    "download_url": "https://archive.org/download/wantafterASL/want%2Cafter.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+  },
+  "COFFEE": {
+    "title": "coffee",
+    "item_or_page_url": "https://archive.org/details/coffeeASL",
+    "download_url": "https://archive.org/download/coffeeASL/coffee.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": { "start": 0, "duration": 2.3 }
+  }
+}
