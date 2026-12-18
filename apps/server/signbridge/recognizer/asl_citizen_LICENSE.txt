@@ -1,0 +1,9 @@
+The file asl_citizen_linear.npz is a linear classifier trained on the
+ASL Citizen processed keypoints (CC BY-NC-SA 4.0):
+
+https://huggingface.co/datasets/SharoonArshad/asl-citizen-processed-200
+
+Those keypoints come from Microsoft Research ASL Citizen. Commercial use of
+the original videos needs permission from Microsoft. This classifier is not
+loaded from the two-example landmark clips, and those clips are not recogniser
+templates.
