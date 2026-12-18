@@ -162,3 +162,12 @@ until the `# ` was removed. Worth a comment in `.env.example` or DEMO.md.
   - None blocking. Console shows 500s from `/api/health` only during the API restarts (expected while the server is down).
   - In the preview the HELLO tile looked black for a moment before the clip's first frame (upscaled 320 px webcam clip); the other clips show immediately.
   - Reminder: `main`'s TWO.mp4 still has the "JPGAvi Not Registered" watermark; cropped version waits on `sydodani-code/mac` (frozen per your order).
+
+## 16:45: TWO crop ready for PR; call agent running on the Mac
+
+- `sydodani-code/mac` = main + cropped `TWO.mp4` (+ CREDITS.md / asl-sources.json note), pushed at 6541d2e. check-signs 19/19, typecheck ok.
+  No `gh` here, so the user clicks: https://github.com/JackTheMan0/signbridge/compare/main...sydodani-code/mac?expand=1
+  Title "Crop the watermark off TWO.mp4". PR number follows once opened.
+- Call agent: `apps/call/agent.py dev` from the main checkout is running on this Mac with the user's Mazed + LiveKit keys
+  (SIGNBRIDGE_API=:8000, agent name empty). It registered (region Germany 2) and immediately got a job for a `recall-…` room:
+  someone's Recall/Meet bot dispatches into the same LiveKit project. If another agent.py is running elsewhere, there are two consumers.
