@@ -5,7 +5,7 @@
 // current one ends and there is no black frame between signs.
 // Layout: the clip area (.screen) on top, the caption bar below it, so captions never cover the hands
 // whatever the clip's aspect ratio.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SignToken } from "../lib/api";
 
 const LETTER_MS = 450;
@@ -89,6 +89,27 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
     return undefined;
   };
 
+  const glosses = [slotGloss(0), slotGloss(1)];
+  const onSlot = shownClip ? shownIdx % 2 : -1;
+
+  // Before paint, after every render: a slot whose gloss changed (or went away) is no longer "loaded",
+  // even when the browser fires no `emptied` (removing src doesn't), so it can't show at readyState 0.
+  // A slot that isn't on screen is paused and rewound while hidden, so it never shows an old frame or
+  // keeps playing in the background.
+  const slotWas = useRef<(string | undefined)[]>([undefined, undefined]);
+  useLayoutEffect(() => {
+    videos.forEach((ref, s) => {
+      const v = ref.current;
+      if (slotWas.current[s] !== glosses[s]) {
+        slotWas.current[s] = glosses[s];
+        markLoaded(s, undefined);
+      }
+      if (!v || s === onSlot) return;
+      if (!v.paused) v.pause();
+      if (glosses[s] && v.currentTime !== 0) v.currentTime = 0;
+    });
+  });
+
   // Play the current clip. The timeout moves on if it never ends.
   useEffect(() => {
     if (!playingClip) return;
@@ -136,7 +157,7 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
         onDoubleClick={(e) => canFull && e.timeStamp - buttonClickAt.current > 600 && toggleFull()}
       >
         {videos.map((ref, s) => {
-          const gloss = slotGloss(s);
+          const gloss = glosses[s];
           return (
             <video
               key={s}
@@ -147,7 +168,7 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
               preload="auto"
               muted
               playsInline
-              onLoadedData={(e) => markLoaded(s, e.currentTarget.dataset.gloss)}
+              onLoadedData={(e) => e.currentTarget.readyState >= 2 && markLoaded(s, e.currentTarget.dataset.gloss)}
               onEmptied={() => markLoaded(s, undefined)}
               onEnded={() => playingClip && i % 2 === s && advanceFrom(i)}
               onError={(e) => {
