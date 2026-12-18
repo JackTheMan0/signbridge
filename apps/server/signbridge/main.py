@@ -55,12 +55,20 @@ class SignerLine(BaseModel):
 def health() -> dict[str, Any]:
     from .recognizer.kaggle_asl import available
 
+    clip_dir = config.SIGN_CLIP_DIR
+    clips = sorted(p.stem.upper() for p in clip_dir.glob("*.mp4")) if clip_dir.exists() else []
+    lexicon = text_to_sign.available_glosses(clip_dir, recogniser.vocabulary, config.TEMPLATE_DIR / "lexicon.txt")
     return {
         "ok": True,
         "sign_language": config.SIGN_LANGUAGE,
+        "spoken_language": config.SPOKEN_LANGUAGE,
         "vocabulary": recogniser.vocabulary,
+        "lexicon": lexicon,
+        "clips": clips,
         "translator": "grok",
         "grok": bool(config.XAI_API_KEY),
+        "mazed": bool(config.MAZED_API_KEY),
+        "text_model": config.GROK_TEXT_MODEL,
         "asl_model": available(),
     }
 
@@ -94,7 +102,9 @@ def recognise(c: Clip) -> dict[str, Any]:
 
 def _sign_tokens(text: str) -> list[dict[str, Any]]:
     """English -> sign tokens. text_to_sign.translate already falls back to word-by-word."""
-    vocab = text_to_sign.available_glosses(config.SIGN_CLIP_DIR, recogniser.vocabulary)
+    vocab = text_to_sign.available_glosses(
+        config.SIGN_CLIP_DIR, recogniser.vocabulary, config.TEMPLATE_DIR / "lexicon.txt"
+    )
     return [tok.__dict__ for tok in text_to_sign.translate(text, vocab)]
 
 
@@ -203,7 +213,12 @@ async def relay_stream(request: Request) -> StreamingResponse:
 
 @app.post("/api/tts")
 def tts(t: Text) -> Response:
-    return Response(grok.tts(t.text), media_type="audio/mpeg")
+    if not config.XAI_API_KEY:
+        raise HTTPException(503, "XAI_API_KEY is not set. Add it to apps/server/.env to speak sentences.")
+    try:
+        return Response(grok.tts(t.text), media_type="audio/mpeg")
+    except Exception as e:
+        raise HTTPException(502, f"TTS failed: {e}") from e
 
 
 @app.post("/api/stt")

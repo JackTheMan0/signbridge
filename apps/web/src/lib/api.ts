@@ -13,13 +13,24 @@ export interface SignToken {
   fingerspell: boolean; // true when no sign exists in our vocabulary: spell it letter by letter
 }
 
+async function errorText(r: Response, path: string): Promise<string> {
+  const body = await r.text();
+  try {
+    const parsed = JSON.parse(body) as { detail?: unknown };
+    if (typeof parsed.detail === "string") return parsed.detail;
+  } catch {
+    /* body is not JSON */
+  }
+  return body ? `${path} ${r.status}: ${body}` : `${path} ${r.status}`;
+}
+
 async function post<T>(path: string, body: unknown): Promise<T> {
   const r = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!r.ok) throw new Error(`${path} ${r.status}: ${await r.text()}`);
+  if (!r.ok) throw new Error(await errorText(r, path));
   return r.json() as Promise<T>;
 }
 
@@ -53,6 +64,27 @@ export const sendCallerText = (text: string) => post<{ tokens: SignToken[] }>("/
 /** Clear the conversation between demo runs. */
 export const resetRelay = () => post<{ ok: boolean }>("/api/relay/reset", {});
 
+export interface Health {
+  ok: boolean;
+  sign_language: string;
+  spoken_language: string;
+  vocabulary: string[];
+  lexicon: string[];
+  clips: string[];
+  grok: boolean;
+  mazed: boolean;
+  text_model: string;
+}
+
+export const getHealth = async () => {
+  const r = await fetch("/api/health");
+  if (!r.ok) throw new Error(await errorText(r, "/api/health"));
+  return r.json() as Promise<Health>;
+};
+
+/** Caller utterance: translate to signs and push them onto the signer's relay stream. */
+export const sendAsCaller = (text: string) => post<{ tokens: SignToken[] }>("/api/relay/to-signer", { text });
+
 export interface RelayMessage {
   text: string; // plain English: what the caller said, or what the signer meant
   direction: "to_signer" | "from_signer";
@@ -74,7 +106,7 @@ export async function speak(text: string): Promise<string> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text }),
   });
-  if (!r.ok) throw new Error(`tts ${r.status}`);
+  if (!r.ok) throw new Error(await errorText(r, "/api/tts"));
   return URL.createObjectURL(await r.blob());
 }
 

@@ -1,0 +1,7 @@
+{
+  "dataset": "British Sign Language",
+  "loaded_templates": 0,
+  "why": "No openly downloadable set of isolated BSL landmark clips. BOBSL (BBC/Oxford, about 1,400 hours) is the research set and requires a university agreement. BSL SignBank forbids bulk download. The open BSL Corpus files are continuous narratives and lexical-elicitation video, not labelled landmark sequences.",
+  "use_next": "https://bslcorpusproject.org/cava/ — narrative and lexical elicitation, CC BY-SA 4.0, agree to the download terms on that page.",
+  "not_interchangeable_with": "ASL Citizen templates in data/signs/ASL. ASL and BSL are different languages."
+}
