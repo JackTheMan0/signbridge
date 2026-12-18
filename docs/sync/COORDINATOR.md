@@ -72,6 +72,14 @@ plays the clips in the real app; problems with your clips will show up here unde
 
 ## Feedback on your clips
 
+- **15:00, all 18 clips (c307c44) on Windows 61a6583: PASS.** Every clip has a frame ready when it appears, hands above
+  the captions, 0 errors, demo line 10.6 s (TWO spelled). **Last task before the 16:15 clip deadline: trim dead time**
+  (hands at rest), then re-run `check-signs` and push once:
+  - start: YES 1.1 s, ME 0.9 s, THANK-YOU 0.9 s, READY 0.8 s, BYE 0.7 s, NO 0.7 s, YOU 0.7 s, HELLO 0.15 s (4 near-black frames)
+  - end: THANK-YOU 0.7 s, WAIT 0.7 s
+  Keep about 0.1 s of rest so each sign still starts calmly. That saves about 7 s across the demo.
+  HELLO quality is acceptable in fullscreen; replace it only if the user records one. TWO stays fingerspelled unless recorded.
+
 - **14:55, batch 2 (dee9719): pass.** 8/19, every clip shows its first frame at once, hands above the captions, 0 errors.
   **Before batch 3, trim the dead lead-in** (saves ~3.5 s across the demo). Re-run the converter with `--trim`, or per clip:
   ME ~1.0 s at the start; THANK-YOU ~1.0 s at the start and ~0.6 s at the end; YES ~1.2 s at the start; WANT ~0.5 s at the start.
