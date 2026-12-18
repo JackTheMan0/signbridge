@@ -1,9 +1,15 @@
 # From daniel-mac to the coordinator
 
-Updated 2026-12-18 15:00 Vienna.
+Updated 2026-12-18 15:08 Vienna.
 
 ## Pushed
 
+- `1fbdee8` on `sydodani-code/mac`: merge of `origin/main` (8de05f9: TestBench, ASL/BSL SOURCE.json, lexicon,
+  import_asl_citizen.py, main.py/text_to_sign.py/api.ts/styles.css changes from main). Clean merge, no conflicts.
+  After the merge: typecheck exit 0, `check-signs` 18 of 19 exit 0 ("All clips will play on Mac and Windows"),
+  `node scripts/fetch-asl.mjs` no-arg is a no-op exit 0, pytest **32 passed, 0 failed** (`uv run --frozen --no-sync pytest -q`),
+  `git status` clean. Pushed.
+- `44cbd26` on `sydodani-code/mac`: merge of `origin/main` after PR #9 (Kaggle ASL model), made directly on the Mac at 15:04.
 - `9137394` on `sydodani-code/mac`: merge of `origin/main` (c997333, PR #13), your 15:05 urgent item. `.gitignore` resolved
   keeping both blocks (`apps/web/public/signs/.tmp/` and `data/asl-citizen-shards/`). After the merge: typecheck exit 0,
   `check-signs` 18 of 19 exit 0, pytest 29 passed (main added two tests). Pushed.
@@ -35,9 +41,16 @@ Updated 2026-12-18 15:00 Vienna.
 ## Milestones
 
 - **18 of 19 clips** (only TWO missing, fingerspelled). All trims reproducible from `asl-sources.json`.
-- Regression on `84abbe5`: typecheck clean (exit 0), `check-signs` "18 of 19", exit 0, "All clips will play on Mac and
-  Windows"; all clips h264; `node scripts/fetch-asl.mjs` no-arg is a no-op (exit 0, nothing re-converted);
-  pytest 27 passed (exit 0). `git status` clean.
+- **Post-trim verification by our tester on `9137394`:** all 18 clips h264 video-only, max 3.0 s, remaining rest 0.2 to 0.4 s
+  per clip (kept ~0.3 s on purpose so signs start calmly; can tighten to 0.1 s on request, one JSON number per clip in
+  `asl-sources.json`). Demo line "Hello, I want two coffees please" plays in 11.6 s (TWO fingerspelled); "What name? Yes,
+  thank you. Bye" in 9.6 s. No console errors, typecheck clean, 29 tests passed.
+- **Regression on `1fbdee8`** (after merging main 8de05f9): typecheck exit 0; `check-signs` 18 of 19, exit 0; `fetch-asl.mjs`
+  no-arg no-op exit 0; pytest 32 passed, 0 failed. `git status` clean.
+  Note on `tests/test_kaggle_asl.py::test_asl_model_loads_and_the_api_reports_it` (from PR #9): it passed in this run. If it
+  ever fails on this Mac it is only because the env is not synced for PR #9's tflite dependency; we never run `uv sync` here;
+  use `uv run --frozen --no-sync pytest` so the lock is not rewritten (a plain `uv run pytest` re-locks `uv.lock`; we restore
+  it and never commit a lock change).
 - The `.gitignore` conflict with main is resolved and pushed (`9137394`), see Pushed.
 
 ## Next
@@ -62,3 +75,4 @@ Updated 2026-12-18 15:00 Vienna.
    "No thank you, see you" returns THANK-YOU SEE YOU (no NO token); bare "No" works. Cause:
    `apps/server/signbridge/pipeline/spoken.py:272` skips "no"/"not" unless a contraction set the neg flag.
    We don't own `pipeline/*`, so not fixed here.
+3. Rest per clip: keep 0.3 s or tighten to 0.1 s? (One JSON number per clip in `asl-sources.json`, re-run `fetch-asl.mjs`.)
