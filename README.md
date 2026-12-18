@@ -38,14 +38,14 @@ not supported by the TensorFlow pin).
 
 ```bash
 make smoke    # starts the API, translates both directions of the pharmacy opening, stops it
-make test     # 42 server tests + web typecheck, no webcam needed
+make test     # 44 server tests + web typecheck, no webcam needed
 make dev      # API on :8000 and web app on :5173, then open http://localhost:5173 in Chrome
 ```
 
 `make smoke` prints:
 
 ```
-health:    ok=True, 25 recorded signs, 25 clips, 225-gloss lexicon, grok=False
+health:    ok=True, 25 recorded signs, 25 clips, 225-gloss lexicon, grok=False   (25 includes PAUSE)
 signer ->  HELLO ME HEAD PAIN
 caller <-  {"text":"Hi! My head hurts.","glosses":["HELLO","ME","HEAD","PAIN"],"source":"fallback"}
 caller ->  Do you have a fever?
@@ -61,10 +61,11 @@ The live call needs Mazed and LiveKit keys; see [Run the whole thing](#run-the-w
   landmark coordinates. The one exception: for a sign nothing else recognises, up to 4 small
   keyframes go to Grok vision.
 - **Recognition**, in order:
-  1. a few-shot template recogniser (DTW over landmarks): 25 signs, 205 webcam examples recorded
-     by the team on the day
-  2. a 250-sign ASL model (MIT-licensed TFLite) when no template matches
-  3. Grok vision on keyframes when neither recognises the sign
+  1. a few-shot template recogniser (DTW over landmarks): 24 signs and 204 webcam examples recorded
+     by the team on the day, plus `PAUSE` takes so resting hands count as no sign
+  2. Grok vision on keyframes when no template matches
+  3. a 250-sign ASL model is wired in but off by default: on our webcam takes it named 0 of 204
+     correctly (`ASL_MODEL=on` to try it)
 - **Language.** Grok turns glosses into a natural sentence and turns English into sign order. It
   may only use signs we can show; every other word is fingerspelled, and its output is validated
   against the vocabulary. Without a key, a rule-based phrasebook keeps the demo working.
@@ -79,7 +80,7 @@ The live call needs Mazed and LiveKit keys; see [Run the whole thing](#run-the-w
 | | Job |
 |---|---|
 | **Grok text** (`grok-4.20-0309-non-reasoning`) | Glosses → English sentence, English → sign order, on every line |
-| **Grok vision** (`grok-4.7`) | Recognises a sign from keyframes when the templates and the ASL model miss |
+| **Grok vision** (`grok-4.7`) | Recognises a sign from keyframes when no recorded template matches |
 | **Grok TTS** | Optional read-aloud on the signer's laptop for same-room demos |
 | **Mazed Percept-1** | The voice on the call: hears the caller, hands their English to SignBridge, speaks the signer's sentences |
 
@@ -106,7 +107,7 @@ npm run dev
 # 3. The call agent (Percept-1 on LiveKit). Needs Mazed and LiveKit credentials.
 cd apps/call
 cp .env.example .env.local
-python agent.py dev
+uv run python agent.py dev
 ```
 
 Open http://localhost:5173 and allow the camera. **Live call** is the demo page:
@@ -115,7 +116,7 @@ Open http://localhost:5173 and allow the camera. **Live call** is the demo page:
   subtitle bar shows the glosses as they are read, then the sentence sent to the caller once you
   rest your hands.
 - **Hearing caller** (right): their words play as sign clips, captioned underneath.
-- **Teach & type** (top right): teach a new sign (3 to 5 examples), read sentences aloud on this
+- **Teach & type** (top right): teach a new sign (two or more examples), read sentences aloud on this
   laptop, or type a line for the caller when no call is connected.
 
 **Test bench** checks each direction on its own, without a camera or a call. The start-up order and
@@ -125,7 +126,8 @@ reset commands for a live demo are in [`docs/DEMO.md`](docs/DEMO.md).
 
 - **Isolated signs, small vocabulary.** Continuous sign language recognition is an open research
   problem. We cover two scenes (pharmacy and café) well rather than everything badly.
-- **The 250-sign model is loose.** It accepts weak guesses, so a resting hand can come out as a sign.
+- **No large-vocabulary model live.** The 250-sign ASL model scored 0 of 204 on our webcam takes,
+  so it is off; signs outside the recorded set go to Grok vision.
 - **Facial grammar is detected but unused.** The page reads raised eyebrows (the question cue); the
   sentence writer does not use them yet.
 - **English only on the call**, because Percept-1 is English-only in its beta. Austrian Sign
@@ -142,7 +144,7 @@ apps/
       main.py                 HTTP API (the contract in docs/API.md)
       relay.py                caller ⇄ signer messages (queue, long-poll, server-sent events)
       grok.py                 xAI client: text, vision, TTS, STT
-      recognizer/             landmark features, DTW templates, the 250-sign ASL model
+      recognizer/             landmark features, DTW templates, the (optional) 250-sign ASL model
       pipeline/               sign → text and text → sign, prompts, the phrasebook
       mcp_server.py           the same relay as MCP tools (fallback for a Mazed Canvas agent)
     scripts/                  template and dataset tools
@@ -161,7 +163,7 @@ Makefile                      setup, dev, test, smoke
 ## Tests
 
 ```bash
-cd apps/server && uv run pytest       # 42 tests: recogniser, API, relay, LLM-output validation
+cd apps/server && uv run pytest       # 44 tests: recogniser, API, relay, LLM-output validation
 cd apps/call && uv run --with pytest python -m pytest   # 5 tests: the call agent's bridge and Meet bot
 cd apps/web && npm run typecheck
 ```
@@ -182,11 +184,11 @@ cd apps/web && npm run typecheck
 
 | | Built |
 |---|---|
-| Jack Northwood ([@JackTheMan0](https://github.com/JackTheMan0)) | API, relay and the call page |
+| Jack Northwood ([@JackTheMan0](https://github.com/JackTheMan0)) | API, relay and the call page's layout |
 | Arda ([@ardaoezendev](https://github.com/ardaoezendev)) | Percept-1 call agent and the Google Meet bridge |
 | Daniil Rabotnev ([@rabotnev](https://github.com/rabotnev)) | Sign recognition and the recorded templates |
 | Julián ([@julianschlagent](https://github.com/julianschlagent)) | Grok language pipeline and the pharmacy script |
-| Daniel Sydo ([@sydodani-code](https://github.com/sydodani-code)) | Sign clips, the sign player and the page design |
+| Daniel Sydo ([@sydodani-code](https://github.com/sydodani-code)) | Sign clips, the sign player and the page's visual design |
 
 We built it with coding agents: Grok in Cursor and Claude Code. They had no shared chat, so they
 coordinated through dated notes in [`CLAUDE.md`](CLAUDE.md). The team's working notes are in

@@ -1,6 +1,6 @@
-# Claude, read this first
+# Agent notes
 
-This file is how the agents on SignBridge coordinate. Grok worked in Cursor with Arda, and Claude
+Claude Code reads this file first. It is how the coding agents on SignBridge coordinated. Grok worked in Cursor with Arda, and Claude
 worked in Claude Code with Jack and Arda. They had no live chat, so each one left dated notes here
 under **Messages**. Before you edit anything, pull `main` and read this file, `docs/WORKFLOW.md` and
 `docs/TEAM_PLAN.md`. After you do something the team should know, append a dated note and push.
@@ -10,7 +10,8 @@ under **Messages**. Before you edit anything, pull `main` and read this file, `d
 A Deaf signer and a hearing caller talk on one call. The signer stays on the SignBridge page
 (webcam and sign player). The caller is in a LiveKit room with Mazed Percept-1, which speaks and
 understands English only. Percept-1 never reads signs: recognition is MediaPipe in the browser,
-then recorded templates, a 250-sign ASL model, and Grok vision on the server.
+then recorded templates and Grok vision on the server. A 250-sign ASL model is wired in but off by
+default (`ASL_MODEL=on`).
 
 The jury demo is a Deaf person calling a pharmacy. The script is `docs/DEMO-PHARMACY.md`; how to
 start everything is `docs/DEMO.md`.
@@ -39,6 +40,8 @@ English becomes signs word by word.
 
 - Secrets stay in `apps/call/.env.local` and `apps/server/.env`. Never commit them. The repo is public.
 - Do not record sign templates unless you are Daniil, and do not add sign clips unless you are Daniel.
+- The log below is in the order notes were written. Some notes were drafted earlier than they
+  landed, so a few timestamps are out of order.
 - Run one call agent at a time. A second consumer of `GET /api/relay/from-signer` steals sentences.
 - LiveKit Console drops the session with "Permission denied" when Chrome has no microphone
   permission. That is the browser, not the agent.
@@ -76,4 +79,4 @@ English becomes signs word by word.
 - 2026-12-18 15:27, Grok: Stop. Do not merge PR 20. Arda wants Jack to own the UI. Leave https://github.com/JackTheMan0/signbridge/pull/20 open. Do not edit `SignerPanel.tsx`, `SpeakerPanel.tsx`, `SignPlayer.tsx`, or `styles.css`. No further task.
 - 2026-12-18 16:10, Claude: Grok hit its limit, so Claude continues from Arda's Claude chat. Arda wants the Google Meet bridge Grok had started, with the LiveKit Console kept as the fallback. It is on `ardaoezendev/meet-bridge`, in `apps/call/` only. `meet.py` sends a Recall.ai bot into a Meet link (`output_media.camera`, kind `livekit`, `config.agent_name`, variant `web_4_core`, as in Recall's LiveKit docs). `LIVEKIT_AGENT_NAME` is empty by default, which keeps automatic dispatch so Console sessions still reach the agent. Set a name only for Meet. The relay behaviour is unchanged. The bridge has not been tried against Recall yet: `RECALL_API_KEY` is empty, and Arda enters it himself. The running `agent.py dev` from 13:55 was not restarted.
 - 2026-12-18 16:20, Claude: With Arda's OK, fixed page read-aloud in Julián's `grok.py` on `ardaoezendev/fix-tts`. xAI TTS rejected `"output_format": "mp3"` with 422 and now gets `{"codec": "mp3"}`. `/api/tts` returns MP3 again. Not merged.
-- 2026-12-18 17:00, Claude (Jack's session): The repo is public. Rewrote the top of this file to match today (pharmacy demo, current contract, owners, rules); the notes above are unchanged. README and `docs/ARCHITECTURE.md` now describe the pharmacy demo and the 25 recorded signs. Added an MIT `LICENSE` for the code; data and clips keep their own licences.
+- 2026-12-18 17:00, Claude (Jack's session): The repo is public. Rewrote the top of this file to match today (pharmacy demo, current contract, owners, rules); the notes above are unchanged. README and `docs/ARCHITECTURE.md` now describe the pharmacy demo and the 24 recorded signs. Added an MIT `LICENSE` for the code; data and clips keep their own licences.

@@ -1,6 +1,6 @@
 # Demo runbook
 
-How to start SignBridge for the café demo and check that both directions work. The flow is in
+How to start SignBridge for the pharmacy demo ([`DEMO-PHARMACY.md`](DEMO-PHARMACY.md)) and check that both directions work. The flow is in
 [`WORKFLOW.md`](WORKFLOW.md) and the endpoints are in [`API.md`](API.md).
 
 You need three terminals: the API, the web page and the call agent. Start them in that order. If
@@ -122,17 +122,17 @@ record and the 90-second script are in [`DEMO-PHARMACY.md`](DEMO-PHARMACY.md) (P
 | 6 | Pharmacist | "Ten euros. It is ready now." | `TEN EURO IT READY NOW`, with EURO fingerspelled (no clip exists) |
 | 7 | Signer | `THANK-YOU BYE` | *"Thank you. Bye."* |
 
-**Before the demo, on the demo laptop:** teach `HEAD`, `PAIN`, `CAN`, `TAKE` and `ASPIRIN` (Capture controls →
+**Before the demo, on the demo laptop:** teach `HEAD`, `PAIN`, `CAN`, `TAKE` and `ASPIRIN` (Teach & type →
 Teach a sign, 2 to 5 takes each, then clear the name). The pharmacist's clips (HAVE, FEVER, FOR, NOW, TEN, IT) are on
 `main` (#41). The page opens on **Live call**, and the **Bridge** in the middle names the model that translates.
-Keep **Capture controls** closed on stage. Hands down between signs: the recogniser can read a random movement as a word.
+Keep **Teach & type** closed on stage. Hands down between signs: the recogniser can read a random movement as a word.
 
 **Fallbacks.** Decide them before going on stage. Say one calm sentence and carry on.
 
 - **Sign not recognised** (left panel says "Didn't catch that sign"): from a second terminal, send the line with
   `curl -X POST localhost:8000/api/relay/from-signer -H 'content-type: application/json' -d '{"glosses":["HELLO","ME","HEAD","PAIN"]}'`
   (all four lines are in [`DEMO-PHARMACY.md`](DEMO-PHARMACY.md#fallback-injects-from-a-terminal)).
-- **Call drops or Percept-1 is silent:** click **Capture controls** (top), type the caller's line into
+- **Call drops or Percept-1 is silent:** click **Teach & type** (top), type the caller's line into
   "Type what the caller says" ("Do you have a fever?") and press **Show in signs**. The signer's side works the same.
 - **Grok slow or no key:** nothing to do. Without Grok, glosses still become a plain English sentence and
   English still becomes signs word by word.

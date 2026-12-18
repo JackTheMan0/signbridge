@@ -22,7 +22,7 @@ Then start the agent from `apps/call`.
 
 ```bash
 cp .env.example .env.local   # Mazed key and LiveKit Cloud credentials; never commit it
-python agent.py dev
+uv run python agent.py dev
 ```
 
 Run only one `agent.py dev` at a time. Join a session from the LiveKit Console (**Launch Console**, then **Start a session**) and allow the browser's microphone.
@@ -43,7 +43,7 @@ Before you start:
 
 1. Put `RECALL_API_KEY` in `.env.local`. `RECALL_REGION` defaults to `eu-central-1` and must be the region of that key.
 2. In the Recall dashboard for that region, open **Agents → LiveKit**. Save the URL, API key and secret of the same LiveKit project the worker uses (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`).
-3. Set `LIVEKIT_AGENT_NAME=signbridge` in `.env.local` and restart `python agent.py dev`. The name tells Recall which agent to dispatch.
+3. Set `LIVEKIT_AGENT_NAME=signbridge` in `.env.local` and restart `uv run python agent.py dev`. The name tells Recall which agent to dispatch.
 
 Then send the bot in:
 
