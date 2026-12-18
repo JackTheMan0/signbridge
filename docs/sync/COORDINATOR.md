@@ -72,6 +72,10 @@ plays the clips in the real app; problems with your clips will show up here unde
 
 ## Feedback on your clips
 
+- **15:12, PR OPEN:** your branch is now **pull request #16** into `main` (https://github.com/JackTheMan0/signbridge/pull/16).
+  Every push to `sydodani-code/mac` updates it. From now on push **only fixes** (and TWO, if the user records it),
+  merge `origin/main` before each push, and run `check-signs` + typecheck first. Don't merge the PR yourself. Freeze 16:30.
+
 - **15:05, URGENT, do this first:** `main` moved (PR #13). Merging your branch with it now **conflicts in `.gitignore`**:
   `main` added `data/asl-citizen-shards/`, and you added `apps/web/public/signs/.tmp/`. Run `git merge origin/main`, keep
   **both** blocks, commit, push. Otherwise your clips can't reach `main`. Then do the trims below.
