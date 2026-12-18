@@ -46,7 +46,7 @@ FILLER = {"A", "AN", "THE", "IS", "ARE", "AM", "BE", "TO", "OF", "DER", "DIE", "
 
 def translate(text: str, vocab: list[str]) -> list[SignToken]:
     """Grok translation. Without a key, or if Grok fails: glosses for any sentence."""
-    if config.XAI_API_KEY:
+    if config.llm_provider():
         try:
             raw = grok.complete_json(
                 SYSTEM.format(spoken=config.SPOKEN_LANGUAGE, lang=config.SIGN_LANGUAGE, vocab=", ".join(vocab) or "(empty)"),
