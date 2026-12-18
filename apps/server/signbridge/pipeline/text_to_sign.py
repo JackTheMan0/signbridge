@@ -6,12 +6,12 @@ actually show (the clip library). Anything else (names, places) is fingerspelled
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
 from .. import config, grok
+from .spoken import to_glosses
 
 SYSTEM = (
     "You translate spoken {spoken} into {lang} gloss order (topic-comment, time first, "
@@ -38,7 +38,7 @@ FILLER = {"A", "AN", "THE", "IS", "ARE", "AM", "BE", "TO", "OF", "DER", "DIE", "
 
 
 def translate(text: str, vocab: list[str]) -> list[SignToken]:
-    """Grok translation. Without a key, or if Grok fails: café phrases, then word-by-word."""
+    """Grok translation. Without a key, or if Grok fails: glosses for any sentence."""
     if config.XAI_API_KEY:
         try:
             raw = grok.complete_json(
@@ -50,86 +50,11 @@ def translate(text: str, vocab: list[str]) -> list[SignToken]:
                 return parsed
         except Exception:  # noqa: BLE001 - a live demo must never go blank
             pass
-    return cafe_glosses(text, vocab) or word_by_word(text, vocab)
-
-
-# Spoken English -> glosses for any sentence we can cover with the café vocabulary.
-# A lowercase word we do not know ("table") keeps the word-by-word path. A capitalised
-# unknown ("Anna") is fingerspelled, which is what a name should do.
-_WORD = {
-    "hi": "HELLO", "hello": "HELLO",
-    "thanks": "THANK-YOU", "thank": "THANK-YOU",
-    "please": "PLEASE",
-    "yes": "YES", "yeah": "YES", "no": "NO", "not": "NO", "don't": "NO", "dont": "NO",
-    "i": "ME", "i'm": "ME", "i'd": "ME", "me": "ME", "my": "ME",
-    "you": "YOU", "your": "YOU", "you'd": "YOU",
-    "want": "WANT", "like": "WANT", "wants": "WANT", "need": "NEED",
-    "one": "ONE", "two": "TWO", "three": "THREE", "four": "FOUR", "five": "FIVE",
-    "six": "SIX", "seven": "SEVEN", "eight": "EIGHT", "nine": "NINE", "ten": "TEN",
-    "name": "NAME",
-    "what": "WHAT", "what's": "WHAT",
-    "where": "WHERE", "where's": "WHERE", "when": "WHEN", "how's": "HOW", "how": "HOW",
-    "ready": "READY", "wait": "WAIT", "good": "GOOD",
-    "hurt": "HURT", "hurts": "HURT", "pain": "PAIN", "sick": "SICK",
-    "bye": "BYE", "goodbye": "BYE",
-}
-_SKIP = {w.lower() for w in FILLER} | {
-    "sure", "okay", "ok", "well", "just", "so", "would", "can", "get",
-    "it's", "it", "that's", "that", "do", "does", "about", "for", "and",
-    "have", "has", "had", "feel", "feels", "am", "was", "were", "with", "in", "on", "some",
-}
-
-
-def _content_gloss(word: str) -> str:
-    """A word that is not grammar: strip a plural so 'coffees' and 'doctors' stay one sign."""
-    if len(word) > 4 and word.endswith("ies"):
-        return (word[:-3] + "y").upper()
-    if len(word) > 4 and (word.endswith(("ches", "shes", "sses", "xes"))):
-        return word[:-2].upper()
-    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
-        return word[:-1].upper()
-    return word.upper()
-
-
-def cafe_glosses(text: str, vocab: list[str]) -> list[SignToken] | None:
-    """English -> glosses. None when a lowercase word falls outside the vocabulary."""
-    raw_words = re.findall(r"[A-Za-z']+", text)
-    if not raw_words:
-        return None
-    lowered = [w.lower() for w in raw_words]
-    # "thank you" and "how much" are one sign each.
-    folded: list[tuple[str, str]] = []
-    i = 0
-    while i < len(lowered):
-        pair = " ".join(lowered[i:i + 2])
-        if pair in {"thank you", "how much"}:
-            folded.append((pair, raw_words[i]))
-            i += 2
-            continue
-        folded.append((lowered[i], raw_words[i]))
-        i += 1
-
-    found: list[str] = []
-    for word, original in folded:
-        if word in _SKIP:
-            continue
-        if word in {"thank you", "how much"}:
-            found.append("THANK-YOU" if word == "thank you" else "HOW-MUCH")
-            continue
-        if word in _WORD:
-            found.append(_WORD[word])
-            continue
-        # Any other word is a gloss. A capitalised word keeps its spelling (Anna, not ANN).
-        found.append(original.upper() if original[:1].isupper() else _content_gloss(word))
-    if not found:
-        return None
-
+    glosses = to_glosses(text)
+    if not glosses:
+        return word_by_word(text, vocab)
     known = set(vocab)
-
-    def tok(gloss: str) -> SignToken:
-        return SignToken(gloss, gloss not in known)
-
-    return [tok(g) for g in found]
+    return [SignToken(g, g not in known) for g in glosses]
 
 
 def word_by_word(text: str, vocab: list[str]) -> list[SignToken]:

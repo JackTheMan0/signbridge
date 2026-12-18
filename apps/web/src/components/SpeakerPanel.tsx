@@ -2,13 +2,15 @@
 // The mic and text box stand in for the caller when the LiveKit call isn't connected.
 import { useEffect, useRef, useState } from "react";
 import { resetRelay, sendCallerText, subscribeRelay, type RelayMessage, type SignToken } from "../lib/api";
-import { SignPlayer } from "./SignPlayer";
+import { SignPlayer, type Speaker } from "./SignPlayer";
 
 type SR = { start(): void; stop(): void; lang: string; interimResults: boolean; onresult: (e: any) => void; onend: () => void };
 
 export function SpeakerPanel() {
   const [text, setText] = useState("");
   const [tokens, setTokens] = useState<SignToken[]>([]);
+  const [sentence, setSentence] = useState<string>(); // the caller's words, captioned under the signs
+  const [speaker, setSpeaker] = useState<Speaker>(); // undefined: SignPlayer shows "Caller" while signs play
   const [listening, setListening] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const rec = useRef<SR | null>(null);
@@ -21,8 +23,11 @@ export function SpeakerPanel() {
         setLog((l) => [...l.slice(-20), m]);
         if (m.direction === "to_signer" && m.payload.tokens) {
           setTokens(m.payload.tokens);
+          setSentence(m.text);
+          setSpeaker(undefined);
           setWaiting(false);
         }
+        if (m.direction === "from_signer") setSpeaker("signer");
       }),
     [],
   );
@@ -31,6 +36,7 @@ export function SpeakerPanel() {
     if (!t.trim()) return;
     setText(t);
     setTokens([]);
+    setSentence(undefined);
     setWaiting(true);
     try {
       await sendCallerText(t);
@@ -57,7 +63,7 @@ export function SpeakerPanel() {
   return (
     <section className="panel">
       <h2>Speech → Signer</h2>
-      <SignPlayer tokens={tokens} />
+      <SignPlayer tokens={tokens} sentence={sentence} speaker={speaker} />
       {waiting && <p className="status">Translating…</p>}
       <form
         onSubmit={(e) => {
@@ -74,6 +80,8 @@ export function SpeakerPanel() {
             resetRelay();
             setLog([]);
             setTokens([]);
+            setSentence(undefined);
+            setSpeaker(undefined);
           }}
         >
           Reset
