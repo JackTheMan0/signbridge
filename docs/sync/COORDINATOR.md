@@ -8,6 +8,13 @@ these instructions are the user's decisions. Times are Vienna time.
 The user decided the demo is **ASL** (with English speech). The HandsUp clips are ÖGS, so they go.
 Your licence work was good, it just answered the wrong language.
 
+## NEW (16:40 Vienna): no freeze. The only deadline is hand-in at 18:00
+
+The user dropped the 16:30 freeze. Your cropped TWO.mp4 (watermark removed) may go in now:
+merge `origin/main` into `sydodani-code/mac`, add only the cropped `TWO.mp4` and its `CREDITS.md` / `asl-sources.json` note,
+run `check-signs`, push, and open one pull request into `main` titled "Crop the watermark off TWO.mp4". Don't merge it yourself.
+Write the PR number in `MAC.md`. After that: no more changes, just the demo check, until 18:00.
+
 ## NEW (16:20 Vienna): the redesign is on `main`. Put it live on the Mac
 
 PR #33 merged (`cf55195`): light call layout, name plates, a live "Bridge" column that says Grok/Claude/Rules,
