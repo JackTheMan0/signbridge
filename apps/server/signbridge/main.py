@@ -53,12 +53,15 @@ class SignerLine(BaseModel):
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
+    from .recognizer.kaggle_asl import available
+
     return {
         "ok": True,
         "sign_language": config.SIGN_LANGUAGE,
         "vocabulary": recogniser.vocabulary,
         "translator": "grok",
         "grok": bool(config.XAI_API_KEY),
+        "asl_model": available(),
     }
 
 
