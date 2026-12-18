@@ -7,6 +7,8 @@ signer sees the reply as sign language clips.
 Built in one day at the **Grok Build Hackathon Vienna** (18 Dec 2026). **Grok** (xAI) does the
 language in both directions. **Mazed Percept-1** is the voice on the call.
 
+**Demo video:** [SignBridge demo on Google Drive](https://drive.google.com/drive/folders/1C1IhZ3eIo5rTF_G4t9rLavdykmAcFXiB)
+
 ```
 Signer ─ signs ─▶ MediaPipe (in the browser) ─ landmarks ─▶ recogniser ─ glosses ─▶ Grok ─ sentence ─▶ Percept-1 ─ voice ─▶ Caller
 Signer ◀─ clips ─ sign player ◀─ SSE ─ relay ◀─ glosses ─ Grok ◀─ English ─ Percept-1 ◀─ voice ─ Caller
