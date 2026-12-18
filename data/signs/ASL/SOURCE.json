@@ -5,5 +5,6 @@
   "processed_from": "https://huggingface.co/datasets/SharoonArshad/asl-citizen-processed-200",
   "original": "https://www.microsoft.com/en-us/research/project/asl-citizen/",
   "license": "CC BY-NC-SA 4.0 for the processed keypoints. Commercial use of the original ASL Citizen videos needs permission from Microsoft.",
-  "importer": "apps/server/scripts/import_asl_citizen.py"
+  "importer": "apps/server/scripts/import_asl_citizen.py",
+  "cafe_templates": "The <GLOSS>/*.json files next to this note are landmark templates from the public-domain clips in apps/web/public/signs, built by apps/server/scripts/build_cafe_templates.py. They are not ASL Citizen keypoints. TWO and HOW-MUCH have no template: the TWO clip is an illustrated hand MediaPipe does not detect, and HOW-MUCH drops the hands between its two motions so the segmenter cannot keep it as one sign."
 }
