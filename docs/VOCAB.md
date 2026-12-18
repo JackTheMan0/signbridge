@@ -23,3 +23,6 @@ The scenario is ordering at a café. Edit this list once the team has decided.
 | WAIT | ☐ | ☑ | |
 | GOOD | ☐ | ☑ | |
 | BYE | ☐ | ☑ | |
+| SICK | ☐ | ☐ | doctor scene: teach on the demo laptop (MIT model also knows it) |
+| HEAD | ☐ | ☐ | doctor scene: teach on the demo laptop (MIT model also knows it) |
+| HOT | ☐ | ☐ | doctor scene: teach on the demo laptop (MIT model also knows it) |
