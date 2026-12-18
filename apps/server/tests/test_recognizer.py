@@ -37,3 +37,140 @@ def test_rejects_random_motion():
             rec.add(sign, make_clip(sign))
     rejected = sum(1 for _ in range(10) if rec.recognise(make_noise_clip()) is None)
     assert rejected >= 8
+
+
+def test_vocab_parser_reads_gloss_column_only():
+    from signbridge.recognizer.eval import parse_vocab_glosses
+
+    text = """
+# Demo vocabulary
+
+| Gloss | Template recorded (3–5x) | Output clip | Notes |
+|---|---|---|---|
+| HELLO | ☐ | ☐ | |
+| THANK-YOU | ☐ | ☐ | |
+| not a row
+"""
+    assert parse_vocab_glosses(text) == ["HELLO", "THANK-YOU"]
+
+
+def test_suggest_reject_distance_sits_between_classes():
+    from signbridge.recognizer.eval import suggest_reject_distance
+
+    suggestion = suggest_reject_distance([0.2, 0.3, 0.4], [1.0, 1.2, 1.4])
+    assert suggestion is not None
+    assert 0.4 < suggestion < 1.0
+    assert suggest_reject_distance([0.2], []) is None
+    # Overlapping classes fall back to a high percentile of the true-sign distances.
+    overlap = suggest_reject_distance([0.2, 0.9], [0.3, 1.0])
+    assert overlap == round(float(np.percentile([0.2, 0.9], 90)), 3)
+
+
+def test_leave_one_out_on_synthetic_directory(tmp_path):
+    import copy
+    import json
+
+    from signbridge.recognizer.eval import evaluate, format_report
+    from .synthetic import rng
+
+    state = copy.deepcopy(rng.bit_generator.state)
+    try:
+        for sign in SHAPES:
+            gloss_dir = tmp_path / sign
+            gloss_dir.mkdir()
+            for index in range(4):
+                (gloss_dir / f"{index}.json").write_text(json.dumps(make_clip(sign, noise=0.01)))
+        (tmp_path / "HELLO" / "broken.json").write_text("{")
+        report = evaluate(tmp_path, reject_distance=1.5, vocab=["HELLO", "YES", "YOU", "COFFEE"], min_examples=3)
+    finally:
+        rng.bit_generator.state = state
+
+    assert report.skipped_files
+    assert len(report.evaluable) == 12
+    assert report.nearest_correct == 12
+    assert report.accepted_correct == 12
+    assert report.suggested_reject_distance is not None
+    assert ("COFFEE", 0) in report.vocab_short
+    text = format_report(report)
+    assert "nearest-gloss accuracy: 12/12" in text
+    assert "COFFEE  0" in text
+
+
+def test_single_example_is_skipped(tmp_path):
+    import copy
+    import json
+
+    from signbridge.recognizer.eval import leave_one_out, load_clips
+    from .synthetic import rng
+
+    state = copy.deepcopy(rng.bit_generator.state)
+    try:
+        (tmp_path / "HELLO").mkdir()
+        (tmp_path / "HELLO" / "0.json").write_text(json.dumps(make_clip("HELLO")))
+        for sign in ("YES", "YOU"):
+            gloss_dir = tmp_path / sign
+            gloss_dir.mkdir()
+            for index in range(3):
+                (gloss_dir / f"{index}.json").write_text(json.dumps(make_clip(sign)))
+        loaded = load_clips(tmp_path)
+        trials = leave_one_out(loaded.clips, reject_distance=1.5)
+    finally:
+        rng.bit_generator.state = state
+
+    skipped = [trial for trial in trials if trial.skipped]
+    assert len(skipped) == 1 and skipped[0].gloss == "HELLO"
+    evaluable = [trial for trial in trials if not trial.skipped]
+    assert evaluable
+    assert all(trial.rank_correct for trial in evaluable)
+
+
+def test_threshold_splits_correct_accepts_from_rejections():
+    from signbridge.recognizer.eval import LoadedClip, leave_one_out
+
+    far = np.ones((32, 4)) * 5
+    near = np.zeros((32, 4))
+    trials = leave_one_out(
+        [LoadedClip("YES", "a", near), LoadedClip("YES", "b", far)],
+        reject_distance=0.1,
+    )
+    assert len(trials) == 2
+    assert all(trial.rank_correct and trial.accepted is False for trial in trials)
+
+    tied = leave_one_out(
+        [
+            LoadedClip("YES", "a", near),
+            LoadedClip("YES", "b", near),
+            LoadedClip("NO", "c", near),
+            LoadedClip("NO", "d", near),
+        ],
+        reject_distance=1.5,
+    )
+    assert tied and all(trial.accepted and not trial.rank_correct for trial in tied)
+
+
+def test_malformed_clip_is_skipped(tmp_path):
+    import json
+
+    from signbridge.recognizer.eval import load_clips
+
+    gloss_dir = tmp_path / "HELLO"
+    gloss_dir.mkdir()
+    (gloss_dir / "bad.json").write_text(json.dumps(["nope"]))
+    (gloss_dir / "object.json").write_text(json.dumps({"frames": []}))
+    loaded = load_clips(tmp_path)
+    assert loaded.clips == []
+    assert len(loaded.skipped_files) == 2
+
+
+def test_cli_reports_empty_signs_dir(tmp_path, capsys):
+    from signbridge.recognizer.eval import main
+
+    vocab = tmp_path / "VOCAB.md"
+    vocab.write_text("| Gloss | Notes |\n|---|---|\n| HELLO | |\n")
+    empty = tmp_path / "signs"
+    empty.mkdir()
+    assert main(["--vocab", str(vocab), str(empty)]) == 0
+    out = capsys.readouterr().out
+    assert "No recorded templates" in out
+    assert "HELLO  0" in out
+    assert main([str(tmp_path / "missing")]) == 1
