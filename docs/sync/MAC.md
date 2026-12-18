@@ -123,3 +123,17 @@ Updated 2026-12-18 15:30 Vienna.
   PLEASE requested and played in order (all six mp4s), badge "Caller speaking", caption + English line + strip. No new console errors.
 - Note for the demo: on `main` the TWO clip still carries the "JPGAvi Not Registered" watermark bottom-left. The cropped version
   sits on `sydodani-code/mac` if the team changes its mind (one-file PR).
+
+## 16:20: Claude (#27) + templates (#26) tested on the Mac from a clean `main` checkout (1740466)
+
+Setup: `~/signbridge-main` worktree of origin/main, `.env` with `ANTHROPIC_API_KEY` set by the user (never printed), `XAI_API_KEY` empty.
+Note for others: the `.env.example` line is commented (`# ANTHROPIC_API_KEY=`); the user pasted the key onto it, so it was ignored
+until the `# ` was removed. Worth a comment in `.env.example` or DEMO.md.
+
+- `/api/health`: ok, sign_language ASL, vocabulary 17, lexicon 214, clips 19, grok false, **llm "claude"**, asl_model true.
+- from-signer `["HELLO","ME","WANT","COFFEE","TWO"]`, default Claude model: `"Hello, I'd like two coffees."`, source "grok".
+  Latency: 3.49 s first call (cold), then 1.99 s, 1.33 s.
+- to-signer "Sure, what name can I put on the cups?": YES, CUPS(fs), NAME, WHAT (default model); with Haiku: CUPS(fs), ME, NAME, WHAT.
+- `CLAUDE_MODEL=claude-haiku-5-5`: 0.90 / 0.70 / 0.61 s; sentences "Hello, I want two coffees." (one run dropped the Hello: "I want two coffees.").
+- No errors in the server log. Recommendation: default model (under 2 s warm, better wording); Haiku if latency matters more.
+- Left the checkout on the default model, server on :8000 ready for the camera test (TWO has no template).
