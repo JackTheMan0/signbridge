@@ -18,6 +18,7 @@ export function SignerPanel() {
   const [vocabulary, setVocabulary] = useState<string[]>();
   const [handsInView, setHandsInView] = useState(false);
   const [teachLabel, setTeachLabel] = useState("");
+  const [teachOpen, setTeachOpen] = useState(true); // open as soon as capture controls are shown
   const teachRef = useRef(teachLabel);
   teachRef.current = teachLabel;
   const [speakLocally, setSpeakLocally] = useState(true);
@@ -171,7 +172,7 @@ export function SignerPanel() {
           <p className="detail">{sentence && glosses.length ? glosses.join(" ") : detail}</p>
         </div>
       </div>
-      <details className="teach">
+      <details className="teach" open={teachOpen} onToggle={(e) => setTeachOpen((e.currentTarget as HTMLDetailsElement).open)}>
         <summary>
           Teach a sign
           {vocabulary !== undefined && (

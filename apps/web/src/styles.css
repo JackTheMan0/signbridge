@@ -291,3 +291,9 @@ button.primary { background: var(--text); }
 .thread .empty { margin: 8px auto; }
 @media (max-width: 900px) { .call { grid-template-columns: minmax(0, 1fr); } .bridge { flex-direction: row; } .line { max-width: 85%; } }
 @media (prefers-reduced-motion: reduce) { .bridge .flow { animation: none; } }
+
+/* Capture controls you can find: a labelled button, and Teach a sign as an open card under the camera. */
+button.quiet.labelled { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 18px 0 14px; }
+.call.controls-open .teach { margin-top: 12px; padding: 14px 18px 16px; background: #fff; border-radius: 20px; box-shadow: var(--shadow); }
+.call.controls-open .teach summary { font-size: 17px; }
+.call.controls-open .teach .field input { font-size: 18px; width: 16rem; }
