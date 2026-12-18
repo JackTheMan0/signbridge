@@ -150,3 +150,15 @@ until the `# ` was removed. Worth a comment in `.env.example` or DEMO.md.
 - Also seen in the same session (transcript): besides correct "Hello!" and "Coffee.", the recogniser emitted "A hen.", "Jump.",
   "Bed.", "Arm.", "The." for hand movements that were not those signs: the ASL model / lexicon fires on rest or transition
   motion. Daniil's area (reject distance / confidence gate), FYI for the demo: keep hands down between signs.
+
+## 16:50: redesign (#33, main 91bf3ba incl. #34) live on the Mac
+
+- `~/signbridge-main` detached at origin/main 91bf3ba; API restarted on :8000 (key kept, never printed) and a second instance on :18000
+  for the Claude preview; the user's `npm run dev` on :5174 picked up the change via HMR.
+- Checked at 1280x800: **bridge column says "Claude"**, demo line "Hello, I want two coffees please" → HELLO ME WANT TWO COFFEE PLEASE
+  plays (mp4s requested, TWO fingerspelled with letters), caller bubble + signer bubble with gloss chips render,
+  **page does not scroll** (scrollHeight 800 = viewport). At narrow widths (~720 px) the layout stacks and scrolls, as expected.
+- Problems, one per line:
+  - None blocking. Console shows 500s from `/api/health` only during the API restarts (expected while the server is down).
+  - In the preview the HELLO tile looked black for a moment before the clip's first frame (upscaled 320 px webcam clip); the other clips show immediately.
+  - Reminder: `main`'s TWO.mp4 still has the "JPGAvi Not Registered" watermark; cropped version waits on `sydodani-code/mac` (frozen per your order).
