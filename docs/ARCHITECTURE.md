@@ -1,111 +1,109 @@
 # Architecture
 
-SignBridge puts a Deaf signer and a hearing caller on the same call. Each talks in their own
-language: the signer signs to a webcam, the caller speaks. A **Mazed** call agent is the voice
-on the call, and **Grok** does the language work in between.
+SignBridge puts a Deaf signer and a hearing caller on one call. The signer signs to a webcam on the
+SignBridge page. The caller is in a LiveKit room with **Mazed Percept-1**, which is the voice on the
+call. **Grok** does the language work in between. The signer never joins the LiveKit room, and
+Percept-1 never looks at signs.
 
 ```mermaid
 flowchart LR
-  subgraph Signer["Signer's browser (apps/web)"]
-    CAM[Webcam] --> MP[MediaPipe hands + pose<br/>in-browser, 30 fps]
-    MP --> SEG[Sign segmenter<br/>motion / rest]
+  subgraph Page["SignBridge page (apps/web)"]
+    CAM[Webcam] --> MP[MediaPipe hands + pose<br/>in the browser]
+    MP --> SEG[Sign segmenter<br/>motion, then rest]
     PLAYER[Sign player<br/>clips + fingerspelling]
   end
 
-  subgraph Server["SignBridge API (apps/server, FastAPI)"]
-    REC[Template recogniser<br/>DTW over landmarks]
-    VIS[Grok vision fallback<br/>keyframes → gloss]
-    COMP[Grok: gloss → sentence]
-    T2S[Grok: sentence → gloss<br/>vocab-constrained]
-    RELAY[(Relay<br/>queue + SSE)]
-    TTS[Grok TTS]
+  subgraph API["SignBridge API (apps/server)"]
+    TPL[Templates<br/>DTW, 19 café signs]
+    ASL[ASL model<br/>250 signs, TFLite]
+    VIS[Grok vision<br/>keyframes]
+    COMP[Grok: glosses → sentence]
+    T2S[Grok: English → glosses<br/>only signs we can show]
+    RELAY[(Relay<br/>long-poll + SSE)]
   end
 
-  subgraph Call["Call (Mazed)"]
-    MZ[Mazed voice/video agent<br/>web widget or phone line]
-    MCP[SignBridge MCP server<br/>apps/server/signbridge/mcp_server.py]
+  subgraph Call["LiveKit room"]
+    AGENT[Call agent<br/>apps/call]
+    PERCEPT[Percept-1 voice]
     CALLER((Hearing caller))
   end
 
-  SEG -- landmarks --> REC
-  REC -- reject --> VIS
-  REC -- gloss --> COMP
+  SEG -- landmarks --> TPL
+  TPL -- no match --> ASL
+  ASL -- no match --> VIS
+  TPL -- gloss --> COMP
+  ASL -- gloss --> COMP
   VIS -- gloss --> COMP
   COMP -- sentence --> RELAY
-  COMP -. demo in same room .-> TTS
-
-  CALLER <-- voice --> MZ
-  MZ <-- tool calls --> MCP
-  MCP -- show_in_sign_language --> T2S
+  RELAY -- "GET /api/relay/from-signer" --> AGENT
+  AGENT -- speak verbatim --> PERCEPT
+  PERCEPT <-- voice --> CALLER
+  PERCEPT -- "show_in_sign_language(text)" --> AGENT
+  AGENT -- "POST /api/relay/to-signer" --> T2S
   T2S --> RELAY
   RELAY -- SSE --> PLAYER
-  MCP -- get_messages_from_signer --> RELAY
 ```
 
-## The two directions
-
-### Sign → speech (signer to caller)
+## Sign → speech (signer to caller)
 
 | Step | Where | What | Why this way |
 |---|---|---|---|
-| 1. Landmarks | browser | `@mediapipe/tasks-vision` HandLandmarker + PoseLandmarker, VIDEO mode | Runs at 30 fps on a laptop, and only a few KB/s of numbers leave the machine, never the video |
-| 2. Segment | browser `segmenter.ts` | A sign starts when a hand moves and ends after ~450 ms of stillness or hands down | Turns a continuous stream into one clip per sign |
-| 3. Recognise | server `recognizer/dtw.py` | Features: hand shape relative to the wrist, scaled by palm size, plus hand position relative to the shoulders. Nearest template by DTW | Few-shot: record 3–5 examples per sign and it works. No training, CPU only. 100% on the synthetic tests; tune `REJECT_DISTANCE` on real signers |
-| 4. Fallback | server `pipeline/sign_to_text.py` | If DTW rejects the clip, send 4–6 keyframes to Grok vision (`grok-4.7`) | **Grok cannot take video input**, only images, so we sample frames |
-| 5. Compose | server | Grok turns the gloss stream (`ME COFFEE WANT`) into a sentence (*"I'd like a coffee."*), using the conversation so far as context | Sign languages have their own grammar; word-for-word gloss sounds broken |
-| 6. Speak | Mazed agent | The agent calls MCP `get_messages_from_signer` and says the sentence on the call. A local Grok TTS checkbox is there for same-room demos | Mazed owns the call audio |
+| 1. Landmarks | browser, `lib/landmarks.ts` | MediaPipe HandLandmarker and PoseLandmarker in VIDEO mode | Runs at camera speed on a laptop. Only a few KB/s of coordinates leave the machine, never the video |
+| 2. Segment | browser, `lib/segmenter.ts` | A sign starts when a hand moves and ends after about 450 ms of stillness | Turns a continuous stream into one clip per sign |
+| 3. Recognise | server, `recognizer/dtw.py` | Hand shape relative to the wrist (scaled by palm size) and hand position relative to the shoulders, matched to recorded templates by DTW | Few-shot: 3 to 5 examples per sign, no training, CPU only |
+| 4. Fallbacks | server, `recognizer/kaggle_asl.py`, then `pipeline/sign_to_text.py` | A 250-sign ASL model when no template matches, then up to 4 keyframes to Grok vision | Grok takes images, not video, so we sample frames |
+| 5. Compose | server, `pipeline/sign_to_text.py` | When the signer rests for 1.8 s, Grok turns the glosses (`ME WANT COFFEE TWO`) into a sentence (*"I'd like two coffees, please."*), using the conversation so far | Sign languages have their own grammar, so word-for-word glosses sound broken. Without a key, a rule-based café phrasebook (`pipeline/spoken.py`) writes the sentence |
+| 6. Speak | call agent, `apps/call` | The agent long-polls `GET /api/relay/from-signer?wait=20` and has Percept-1 say each sentence word for word, in the first person | Each sentence is handed out once, so the agent never repeats or invents one |
 
-### Speech → sign (caller to signer)
+## Speech → sign (caller to signer)
 
 | Step | Where | What |
 |---|---|---|
-| 1. Hear | Mazed agent | It transcribes the caller as part of the call |
-| 2. Hand off | MCP `show_in_sign_language(text)` | The agent forwards each caller utterance |
-| 3. Translate | Grok `pipeline/text_to_sign.py` | Rewrites the sentence in gloss order, **constrained to signs we can show**. Unknown words (names, places) are fingerspelled. LLM output is validated, never trusted blindly. No key or no Grok? It falls back word by word |
-| 4. Show | browser `SignPlayer.tsx` via SSE | Plays `public/signs/<GLOSS>.mp4` per token and fingerspells the rest |
+| 1. Hear | Percept-1 | It listens to the caller in the LiveKit room |
+| 2. Hand off | `show_in_sign_language(text)` tool in `apps/call` | Posts the caller's English **unchanged** to `POST /api/relay/to-signer`. Percept then says only "Got it." |
+| 3. Translate | server, `pipeline/text_to_sign.py` | Grok rewrites the sentence in sign order, **limited to signs we can show**. Names and other unknown words are fingerspelled. The output is validated against the vocabulary, never trusted blindly |
+| 4. Show | browser, `SignPlayer.tsx` over SSE | Plays `public/signs/<GLOSS>.mp4` per token, fingerspells the rest with letter handshapes, and captions the caller's sentence |
 
-Without Mazed, the right panel's mic (browser speech recognition) or text box drives the same path.
-
-## Why Mazed sits where it does
-
-Findings as of 2026-12-18, so confirm with the Mazed team on-site:
-
-- Mazed is a **no-code** multimodal agent builder (Agent Canvas). It deploys as a **web widget (WebRTC)**, a phone number, call forwarding or a SIP trunk.
-- There is **no public API or SDK**. "App SDK" and "WebRTC SDK" are Enterprise-only.
-- Agents **can call MCP servers**: the free plan allows up to 2. That makes MCP our integration point. Expose `mcp_server.py` through a tunnel and add its URL in the Canvas.
-- Mazed lets you "bring any LLM". Ask whether a custom OpenAI-compatible base URL works, so the agent itself runs on Grok (`https://api.x.ai/v1`).
-
-Questions to ask the Mazed team:
-
-1. Can our agent receive the caller's **camera frames**, or only screen share? If camera frames, the signer could sign straight into the Mazed video call.
-2. Can we **inject text** into a live call for the agent to speak, instead of having it poll `get_messages_from_signer`?
-3. Can the agent use a **custom LLM endpoint** (Grok)?
-4. Can we get hackathon access to the WebRTC/App SDK?
-
-If the answers to 1 and 2 are yes, the signer's browser becomes the Mazed widget itself. The rest of the architecture stays the same.
+Without a call, the caller box under **Capture controls** (typed text or the browser's speech
+recognition) drives the same path.
 
 ## Grok, by job
 
 | Job | Model or endpoint | Notes |
 |---|---|---|
-| Gloss → sentence, sentence → gloss | `grok-4.20-0309-non-reasoning` (`GROK_TEXT_MODEL`) | Fast and cheap; runs on every utterance |
-| Unknown-sign fallback | `grok-4.7` vision (`GROK_VISION_MODEL`) | Images only (JPEG/PNG/WebP), sent as data URLs |
-| Local voice | `POST /v1/tts`, voices `eve` / `ara` / `rex` … | `language: "de"` for ÖGS mode |
-| Server-side STT (optional) | `POST /v1/stt`, `grok-voice-transcribe-2.0` | The `file` field goes last in the multipart form |
-| Realtime voice (plan B for Mazed) | `wss://api.x.ai/v1/realtime?model=grok-voice-latest` | OpenAI-Realtime-like events; supports function calling |
-| **Not** for live output | Grok Imagine video | Clips take minutes to generate. Could pre-generate an avatar sign library offline (stretch goal) |
+| Glosses → sentence, English → glosses | `grok-4.20-0309-non-reasoning` (`GROK_TEXT_MODEL`) | Fast; runs on every utterance |
+| Signs nothing else recognises | `grok-4.7` vision (`GROK_VISION_MODEL`) | Images only, sent as data URLs |
+| Reading a sentence aloud on the laptop | `POST /v1/tts`, voice `eve` | Optional, for same-room demos |
 
-Also on the board: **Grok Build** (`grok` CLI) is xAI's coding agent. Use it to build this repo.
-The MCP server works as a Grok Build tool too.
+The language step also runs on Claude when only `ANTHROPIC_API_KEY` is set, and on the rule-based
+phrasebook when neither key is set, so the demo never goes blank.
+
+## Fallback: Mazed Canvas over MCP
+
+If the Percept-1 LiveKit plugin is unavailable, `apps/server/signbridge/mcp_server.py` exposes the
+same relay as MCP tools (`show_in_sign_language`, `get_messages_from_signer`,
+`conversation_so_far`) for a no-code Mazed Canvas agent. Run only one consumer of
+`/api/relay/from-signer` at a time: the call agent or the MCP server, not both.
 
 ## Data and privacy
 
-- Video never leaves the signer's browser, except up to 6 low-resolution keyframes per *unrecognised* sign (Grok fallback).
-- Templates (`data/signs/<LANG>/<GLOSS>/*.json`) are landmark coordinates only, with no images.
+- Video stays in the signer's browser. The only exception is up to 4 low-resolution keyframes per
+  *unrecognised* sign, sent to Grok vision.
+- Templates (`data/signs/ASL/<GLOSS>/*.json`) are landmark coordinates only, with no images.
+- The output clips are public domain (Georgia Tech ASL dictionary via the Internet Archive), except
+  HELLO (CC BY-SA 3.0). The 200-gloss ASL Citizen lexicon is CC BY-NC-SA 4.0. See
+  [`apps/web/public/signs/CREDITS.md`](../apps/web/public/signs/CREDITS.md) and
+  [`data/signs/ASL/SOURCE.json`](../data/signs/ASL/SOURCE.json).
 
-## Known limits (say these out loud in the demo; judges respect it)
+## Known limits
 
-- **Isolated signs, small vocabulary.** Continuous sign language recognition is an open research problem. We pick a scenario (ordering at a café, or a doctor's reception) and cover its ~30 signs well.
-- Facial grammar (eyebrows for questions, mouthing) is not captured. The FaceLandmarker is a stretch goal.
-- The fingerspelling display currently shows letters, not handshapes. Swap in handshape images or clips.
-- Sign clips must be recorded by the team, or taken from a CC-licensed source such as HandsUp for ÖGS (CC BY-SA 4.0). See `RESEARCH.md`.
+- **Isolated signs, small vocabulary.** Continuous sign language recognition is an open research
+  problem. We cover one scenario, a café order, and its 19 signs. Most have only two recorded
+  examples, so a different signer or lighting lowers accuracy.
+- **The 250-sign model is loose.** It accepts weak guesses, so casual hand movement can come out as
+  a sign. A trained 200-sign ASL Citizen model reaches 28% on held-out clips (chance is 0.5%); it is
+  measured but not used live.
+- **Facial grammar is not used yet.** The page detects raised eyebrows (the question cue), but the
+  sentence writer does not use it.
+- **English only on the call.** Percept-1 speaks and understands English during its beta. Austrian
+  Sign Language and German are configured but have no clips.

@@ -150,12 +150,14 @@ export function SignerPanel() {
           <canvas ref={canvas} className="overlay mirror" />
           <div className={teaching ? "name-tag teaching" : "name-tag"}>
             <span className="dot" aria-hidden="true" />
-            {teaching ? `Teaching ${teaching}` : "Signer"}
+            {teaching ? `Teaching ${teaching}` : "Deaf signer · ASL"}
             <span className="sr-only">{handsInView ? ", hands in view" : ", no hands in view"}</span>
           </div>
         </div>
         <div className="subtitles" aria-live="polite">
-          {glosses.length ? (
+          {sentence ? (
+            <p className="said">{sentence}</p>
+          ) : glosses.length ? (
             <p className="signs">
               {glosses.map((g, n) => (
                 <span key={n} className={n === glosses.length - 1 ? "cur" : undefined}>
@@ -163,12 +165,10 @@ export function SignerPanel() {
                 </span>
               ))}
             </p>
-          ) : sentence ? (
-            <p className="said">{sentence}</p>
           ) : (
             <p className="hint">{hint}</p>
           )}
-          <p className="detail">{detail}</p>
+          <p className="detail">{sentence && glosses.length ? glosses.join(" ") : detail}</p>
         </div>
       </div>
       <details className="teach">
