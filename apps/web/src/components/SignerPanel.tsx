@@ -31,11 +31,16 @@ export function SignerPanel() {
       const words = glossBuf.current;
       glossBuf.current = [];
       if (!words.length) return;
-      const { text } = await composeSentence(words);
-      setSentence(text);
-      // Mazed agent speaks it on the call (via MCP). Local TTS is for demoing in the same room.
-      await sendToCall(text);
-      if (speakLocallyRef.current) new Audio(await speak(text)).play();
+      try {
+        const { text } = await composeSentence(words);
+        setSentence(text);
+        // Mazed agent speaks it on the call (via MCP). Local TTS is for demoing in the same room.
+        await sendToCall(text);
+        if (speakLocallyRef.current) new Audio(await speak(text)).play();
+      } catch (e) {
+        setSentence(words.join(" "));
+        setStatus(e instanceof Error ? e.message : String(e));
+      }
     };
 
     const segmenter = new SignSegmenter(async (frames: Frame[]) => {

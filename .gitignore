@@ -14,5 +14,9 @@ node_modules/
 dist/
 *.tsbuildinfo
 
+# downloaded shards and generated landmark clips (rebuild with scripts/import_asl_citizen.py)
+data/external/
+data/corpora/
+
 # os
 .DS_Store
