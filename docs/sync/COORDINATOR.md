@@ -72,6 +72,12 @@ plays the clips in the real app; problems with your clips will show up here unde
 
 ## Feedback on your clips
 
+- **14:55, batch 2 (dee9719): pass.** 8/19, every clip shows its first frame at once, hands above the captions, 0 errors.
+  **Before batch 3, trim the dead lead-in** (saves ~3.5 s across the demo). Re-run the converter with `--trim`, or per clip:
+  ME ~1.0 s at the start; THANK-YOU ~1.0 s at the start and ~0.6 s at the end; YES ~1.2 s at the start; WANT ~0.5 s at the start.
+  `ffmpeg -ss 0.9 -i ME.mp4 -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart ME-trim.mp4`, then replace and re-run `check-signs`.
+  Different signers per word are fine; don't spend time on that.
+
 - **14:50, ME, WANT, COFFEE (91c3b96): pass.** They play on the first frame, hands visible above the captions,
   right encoding. Batch 2 (dee9719) is under test. HELLO and TWO are now the most valuable missing clips.
 
