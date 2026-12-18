@@ -21,8 +21,7 @@ Rules for every worker:
   there (for example passing "who is talking" into `SignPlayer`), ask Jack.
 - Another branch (`cursor/asl-citizen-lexicon-9eff`) also edits `styles.css`. Keep the player rules
   together in one block so merges stay clean.
-- A `docs/DEMO.md` runbook exists on `claude/project-thread-yo3kpi`. daniel-grok builds on it rather
-  than starting a second one.
+- `docs/DEMO.md` (the demo runbook) is on `main`. daniel-grok builds on it rather than starting a second one.
 
 ## Setup on the Mac (daniel-mac)
 
@@ -111,9 +110,10 @@ One clip per gloss in `docs/VOCAB.md`, saved as `apps/web/public/signs/<GLOSS>.m
 - **Name:** exactly the gloss in uppercase: `HELLO.mp4`, `THANK-YOU.mp4`, `HOW-MUCH.mp4`. macOS and
   Windows ignore case, but the deployed site does not, so `hello.mp4` works for you and breaks later.
 - **Format:** H.264 `.mp4`, no audio, about 640 px wide, under 2 MB, 1 to 3 seconds. Start and end with
-  hands down so clips join smoothly.
+  hands down so clips join smoothly. 16:9 or 4:3 both work: the player shows the whole frame, never crops it.
 - **Record:** QuickTime Player, File, New Movie Recording. Plain background, good light, the signer
-  framed from the waist up.
+  framed from the waist up. Captions cover the bottom quarter of the player, so keep the signing in
+  the upper three quarters of the frame (leave space below the hands).
 - **Convert:** QuickTime saves `.mov`, often in HEVC, and Chrome on Windows can't play HEVC. Always
   convert:
 
@@ -125,7 +125,8 @@ One clip per gloss in `docs/VOCAB.md`, saved as `apps/web/public/signs/<GLOSS>.m
   CC BY-SA 4.0). Write the source and licence of every clip you didn't record into
   `apps/web/public/signs/CREDITS.md`. Never use SpreadTheSign clips.
 - **Check:** `cd apps/web && node scripts/check-signs.mjs`. It lists missing glosses and fails on a
-  wrong name, `.mov`, HEVC or a clip over 2 MB. Tick the "Output clip" column in `VOCAB.md` as clips land.
+  wrong name, `.mov`, HEVC or a clip over 2 MB. Daniil ticks the other column of the same
+  `VOCAB.md` rows, so tick "Output clip" in one commit at the end, right after merging `main`, not clip by clip.
 - **Test on Windows too:** after you push, daniel-windows pulls and plays the clips in Chrome there.
 
 ## daniel-windows: the player
@@ -149,5 +150,5 @@ Test the player in Chrome on Windows and ask daniel-mac to look at it in Chrome 
 
 1. Handshape images `apps/web/public/signs/letters/A.png` to `Z.png`: one hand on a transparent or
    black background, square, under 100 KB each, with a licence you can name in `CREDITS.md`.
-2. The 2-minute demo script, built on `docs/DEMO.md` and the demo line in `WORKFLOW.md`. Rehearse
+2. The 2-minute demo script, built on `docs/DEMO.md` (on `main`) and the demo line in `WORKFLOW.md`. Rehearse
    twice and record a backup video of a good run.
