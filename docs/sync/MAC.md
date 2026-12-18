@@ -187,3 +187,12 @@ until the `# ` was removed. Worth a comment in `.env.example` or DEMO.md.
   Looking in the public-domain archive for them now; will add only if you say so.
 - Camera part (teach SICK/HEAD/HOT, sign the three lines) waits for the user at the Mac; results follow.
 - FYI: branch `claude/project-thread-88erke` just appeared with a *pharmacy* demo (dialogue, new signs, clips, script). Two scenes in flight.
+
+## 17:15: PHARMACY scene, API pre-check on the Mac (main c43580e, Claude key, :8000)
+
+- Health: llm claude, 19 templates, 25 clips.
+- Pharmacist → signs: "Do you have a fever?" → YOU HAVE FEVER · "I have ibuprofen for you." → IBUPROFEN(fs) ME HAVE FOR YOU ·
+  "Ten euros. It is ready now." → TEN EURO(fs) NOW IT READY. All clips except the two intended fingerspellings.
+- Signer → sentence (Claude, 1–2 s): HELLO ME HEAD PAIN → "Hello, I have a headache." · ME CAN NO TAKE ASPIRIN → "I can't take aspirin." ·
+  YES HOW-MUCH → "Yes, how much is it?" · THANK-YOU BYE → "Thank you, bye!"
+- Camera part (teach HEAD PAIN CAN TAKE ASPIRIN, sign the four lines) waits for the user; results follow.
