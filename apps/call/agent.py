@@ -8,8 +8,8 @@ Start the API first (apps/server), then from this directory:
 
     uv run python agent.py dev
 
-Talk to it from the LiveKit Agents Playground. `console` mode has no room, so
-Percept-1 cannot join.
+Talk to it from the LiveKit Console, or send it into a Google Meet with meet.py
+(see README.md). `console` mode has no room, so Percept-1 cannot join.
 """
 
 from __future__ import annotations
@@ -94,8 +94,13 @@ async def pump(session: AgentSession) -> None:
 
 server = AgentServer()
 
+# Empty (the default): automatic dispatch, so LiveKit Console sessions reach the agent.
+# Set it (e.g. "signbridge") for Google Meet: Recall dispatches the agent by this name,
+# and a named worker no longer joins rooms by automatic dispatch.
+AGENT_NAME = os.getenv("LIVEKIT_AGENT_NAME", "")
 
-@server.rtc_session()
+
+@server.rtc_session(**({"agent_name": AGENT_NAME} if AGENT_NAME else {}))
 async def entrypoint(ctx: JobContext) -> None:
     await ctx.connect()
     voice = os.getenv("MAZED_VOICE", "derek")
