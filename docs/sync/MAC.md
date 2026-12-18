@@ -196,3 +196,11 @@ until the `# ` was removed. Worth a comment in `.env.example` or DEMO.md.
 - Signer → sentence (Claude, 1–2 s): HELLO ME HEAD PAIN → "Hello, I have a headache." · ME CAN NO TAKE ASPIRIN → "I can't take aspirin." ·
   YES HOW-MUCH → "Yes, how much is it?" · THANK-YOU BYE → "Thank you, bye!"
 - Camera part (teach HEAD PAIN CAN TAKE ASPIRIN, sign the four lines) waits for the user; results follow.
+
+## 17:35: Mac on main 0a71a82 (#44 templates); no teaching needed here
+
+- API restarted on :8000 from main 0a71a82: llm claude, 25 templates incl. HEAD PAIN CAN TAKE ASPIRIN (Daniil's #44), 25 clips.
+  The 16:50/17:00 step 1 (teach the five signs on the Mac) is therefore skipped unless the user's signing differs from Daniil's takes.
+- Camera check earlier (before #44): recognition + Claude produced "Two.", "How much is it?", "Coffee." from live signing; typed pharmacist
+  lines rendered as signs. Local `/api/tts` still 503 (no xAI key) → the signer side is silent by design; the voice is Percept on the call.
+- Call agent still registered (no console session started by the user yet). Next: the user signs the four pharmacy lines; results follow.
