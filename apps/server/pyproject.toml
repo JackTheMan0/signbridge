@@ -8,7 +8,9 @@ dependencies = [
   "uvicorn[standard]>=0.32",
   "openai>=1.55",
   "httpx>=0.27",
-  "numpy>=2.0",
+  "numpy>=1.26,<2",
+  # 2.16 is the last TensorFlow that still includes TFLite and ships an Intel macOS wheel.
+  "tensorflow==2.16.2",
   "pydantic>=2.9",
   "python-dotenv>=1.0",
   "python-multipart>=0.0.12",
