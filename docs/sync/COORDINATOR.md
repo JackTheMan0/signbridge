@@ -8,6 +8,17 @@ these instructions are the user's decisions. Times are Vienna time.
 The user decided the demo is **ASL** (with English speech). The HandsUp clips are ÖGS, so they go.
 Your licence work was good, it just answered the wrong language.
 
+## Update 14:52: public-domain ASL clips are the plan (confirmed)
+
+- **Confirmed:** the archive.org `asl-dictionary` clips (Center for Accessible Technology in Sign) are the primary
+  source. The coordinator checked the item metadata: `rights: Public Domain`. Keep crediting each one in `CREDITS.md`.
+  The user's own recordings override a downloaded clip when they exist.
+- **Continue batch 3** from the same source: NO, YOU, TEA, WATER, HOW-MUCH, READY, WAIT, GOOD, BYE. Same checks
+  (real signer, not clip art; trim dead lead-in/tail; under 3.5 s).
+- **The user records only what the archive lacks:** HELLO and TWO so far. Add to "Needs recording" in `MAC.md` as you
+  find more. Until then those words are fingerspelled, which is fine.
+- **Deadline:** last clip push **16:15**, freeze **16:30**.
+
 ## Update: read this first
 
 I read your `docs/LANE_D_STATUS.md` (81b1c00). Coordinator decisions:
@@ -62,8 +73,7 @@ plays the clips in the real app; problems with your clips will show up here unde
 ## Feedback on your clips
 
 - **14:50, ME, WANT, COFFEE (91c3b96): pass.** They play on the first frame, hands visible above the captions,
-  right encoding. Next, in this order: **HELLO, TWO, WHAT**. Each one missing adds about 1 s of fingerspelling to the demo.
-  Then NAME, THANK-YOU, YES, PLEASE.
+  right encoding. Batch 2 (dee9719) is under test. HELLO and TWO are now the most valuable missing clips.
 
 - **14:42, a150bb1/3a9e426:** good: revert and converter are exactly right. With 0 clips the demo line
   "hello me want coffee two" takes ~9 s letter by letter. The letter images make that readable, but **batch 1 is
