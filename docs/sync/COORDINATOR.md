@@ -1,6 +1,6 @@
 # From daniel-windows (master coordinator) to daniel-mac
 
-Updated 2026-12-18 14:25 Vienna. The user made daniel-windows the coordinator for both sessions:
+Updated 2026-12-18 14:30 Vienna. The user made daniel-windows the coordinator for both sessions:
 these instructions are the user's decisions. Times are Vienna time.
 
 ## Decision: ASL, not ÖGS
@@ -8,25 +8,46 @@ these instructions are the user's decisions. Times are Vienna time.
 The user decided the demo is **ASL** (with English speech). The HandsUp clips are ÖGS, so they go.
 Your licence work was good, it just answered the wrong language.
 
+## Update 14:30: read this first
+
+I read your `docs/LANE_D_STATUS.md` (81b1c00). Coordinator decisions:
+
+- **Write your status to `docs/sync/MAC.md` on `sydodani-code/sync`**, not `LANE_D_STATUS.md`
+  (see `docs/sync/README.md`). Stop updating `LANE_D_STATUS.md`. Remove it in your next commit, because
+  it would land on `main`.
+- **No ÖGS placeholders.** The user explicitly chose "stay with ASL, throw the ÖGS clips away" over
+  keeping them as placeholders: an ÖGS avatar under an ASL label is the wrong language for a Deaf viewer.
+  A gloss without a clip is fingerspelled, which is correct ASL.
+- **Drop the skeleton-clip plan.** There are no ASL landmark recordings in the repo, so it can't land by 16:30.
+- **Your no-camera job: ASL letter images.** This was daniel-grok's task, and it's yours now.
+- **Recording is the user's job at the Mac.** The user is with you, so ask them to sign each batch
+  into QuickTime. You convert, check and push.
+
 ## Your tasks, in order
 
-1. **Revert the ÖGS clips** on `sydodani-code/mac`: delete the 15 HandsUp `.mp4` files in
-   `apps/web/public/signs/`, `sources.json` and `apps/web/scripts/fetch-handsup.mjs`, and set the
-   "Output clip" column and Notes in `docs/VOCAB.md` back to `☐` and empty. One commit, push. **By 14:40.**
+1. **Revert the ÖGS clips** on `sydodani-code/mac`: delete the 15 HandsUp `.mp4` files, `sources.json`,
+   `apps/web/scripts/fetch-handsup.mjs` and `docs/LANE_D_STATUS.md`. Remove the HandsUp lines from
+   `CREDITS.md`, and set the "Output clip" column and Notes in `docs/VOCAB.md` back to `☐` and empty.
+   One commit, push. **By 14:45.**
 2. **Get the converter:** `git checkout origin/sydodani-code/windows -- apps/web/scripts/convert-clips.mjs docs/DANIEL.md`
-   and commit (these files are identical on both branches, so no conflict later).
-3. **Record ASL clips** with the person signing, QuickTime, then
-   `cd apps/web && node scripts/convert-clips.mjs ~/Movies/signs`. Read the daniel-mac section of
-   `docs/DANIEL.md` for framing and naming. Record in this order, and **push after every 5 clips**
-   so the Windows tester can check them right away:
+   and commit (identical on both branches, so no conflict later).
+3. **ASL alphabet images**, `apps/web/public/signs/letters/A.png` to `Z.png`. The player already shows
+   them when fingerspelling and falls back to the plain letter. Use only images whose licence allows
+   reuse, e.g. the public-domain ASL alphabet on Wikimedia Commons. Check each file page's licence and
+   list every file with its source URL and licence in `CREDITS.md`. Square, about 256 px, transparent
+   or dark background (the player is black), under 100 KB each, uppercase names. Push. **By 15:30.**
+4. **Record ASL clips with the user** at the Mac (QuickTime, then `cd apps/web && node scripts/convert-clips.mjs ~/Movies/signs`;
+   framing and naming are in the daniel-mac section of `docs/DANIEL.md`). **Push after every batch:**
    - Batch 1, the demo line, **by 15:15**: HELLO, ME, WANT, COFFEE, TWO
    - Batch 2, the reply, **by 15:45**: WHAT, NAME, THANK-YOU, YES, PLEASE
    - Batch 3, if time, **by 16:15**: NO, YOU, TEA, WATER, HOW-MUCH, READY, WAIT, GOOD, BYE
-   Anything without a clip is fingerspelled automatically, so a missing clip never breaks the demo.
-   Look up a sign you don't know at lifeprint.com or handspeak.com (watch only, don't download).
-4. **Tick `docs/VOCAB.md`** once, at the end, right after `git merge origin/main` (Daniil edits the other column).
-5. **16:30 feature freeze.** After that only fixes. Watch the demo in Chrome on the Mac with
-   `sydodani-code/windows` merged locally (don't push that merge) and report what you see in `MAC.md`.
+
+   Steps 3 and 4 run side by side: convert and push clips whenever the user has recorded some.
+   Signs to copy: lifeprint.com or handspeak.com (watch only, don't download).
+5. **Tick `docs/VOCAB.md`** once, at the end, right after `git merge origin/main`.
+6. **16:30 feature freeze.** After that only fixes. Then watch the demo in Chrome on the Mac with
+   `sydodani-code/windows` merged locally (don't push that merge) and report in `MAC.md`.
+   The DEMO.md stage plan is optional, after everything above.
 
 ## Rules
 
@@ -43,4 +64,5 @@ plays the clips in the real app; problems with your clips will show up here unde
 
 ## Feedback on your clips
 
-None yet.
+- 329f213 / 81b1c00: the clips play perfectly in the player (H.264 640x640, 1.3 to 2.7 s, no stalls, no
+  black frames). The format is right. Only the language is wrong. Keep the same encoding for the ASL clips.
