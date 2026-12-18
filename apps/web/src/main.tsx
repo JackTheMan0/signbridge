@@ -11,7 +11,7 @@ type View = "live" | "bench";
 
 function App() {
   const [view, setView] = useState<View>("live");
-  // Record mode, local readout, and the typed stand-in for the caller stay in the tiles, hidden until asked for.
+  // Teach a sign, local TTS and the typed caller stand-in stay mounted, hidden until asked for (from #20).
   const [controls, setControls] = useState(false);
   const relay = useRelay();
 
@@ -19,7 +19,7 @@ function App() {
     <div className={`app ${view}`}>
       <header className="top">
         <h1 className="wordmark">SignBridge</h1>
-        <p className="lede">Sign to a hearing caller. Their words come back to you as signs.</p>
+        <p className="lede">A Deaf signer and a hearing caller order coffee, each in their own language.</p>
         <nav className="views" aria-label="View">
           <button type="button" aria-pressed={view === "live"} onClick={() => setView("live")}>
             Live call
@@ -29,7 +29,7 @@ function App() {
           </button>
         </nav>
         {view === "live" && (
-          <button type="button" className="quiet" aria-pressed={controls} onClick={() => setControls((open) => !open)}>
+          <button type="button" className="quiet" aria-pressed={controls} onClick={() => setControls((c) => !c)}>
             {controls ? "Hide capture controls" : "Capture controls"}
           </button>
         )}
@@ -40,16 +40,26 @@ function App() {
         )}
       </header>
       {view === "live" ? (
-        <main className={`call${controls ? " controls-open" : ""}`}>
-          <SignerPanel />
-          <SpeakerPanel
-            tokens={relay.tokens}
-            sentence={relay.sentence}
-            speaker={relay.speaker}
-            pending={relay.pending}
-            error={relay.error}
-            onSend={relay.sendAsCaller}
-          />
+        <main className={controls ? "call controls-open" : "call"}>
+          <div className="side signer-side">
+            <p className="side-head">
+              <b>Deaf signer</b> signs to the camera. The caller hears it in English.
+            </p>
+            <SignerPanel />
+          </div>
+          <div className="side caller-side">
+            <p className="side-head">
+              <b>Hearing caller</b> speaks on the call. The signer sees it in signs.
+            </p>
+            <SpeakerPanel
+              tokens={relay.tokens}
+              sentence={relay.sentence}
+              speaker={relay.speaker}
+              pending={relay.pending}
+              error={relay.error}
+              onSend={relay.sendAsCaller}
+            />
+          </div>
           <Conversation log={relay.log} />
         </main>
       ) : (

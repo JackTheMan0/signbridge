@@ -143,14 +143,14 @@ export function SignerPanel() {
   const detail = ready ? status : "";
 
   return (
-    <section className="tile signer-tile" aria-label="You, signing">
+    <section className="tile signer-tile" aria-label="The signer's camera">
       <div className={handsInView ? "camera hands" : "camera"}>
         <div className="stage">
           <video ref={video} muted playsInline className="mirror" />
           <canvas ref={canvas} className="overlay mirror" />
           <div className={teaching ? "name-tag teaching" : "name-tag"}>
             <span className="dot" aria-hidden="true" />
-            {teaching ? `Teaching ${teaching}` : "You"}
+            {teaching ? `Teaching ${teaching}` : "Signer"}
             <span className="sr-only">{handsInView ? ", hands in view" : ", no hands in view"}</span>
           </div>
         </div>
