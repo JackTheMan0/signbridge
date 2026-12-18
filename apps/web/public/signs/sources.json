@@ -1,0 +1,107 @@
+{
+  "HELLO": {
+    "title": "begrüßen",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/12984_begrüßen_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/49bbf5aa-4634-4ded-99a5-7cab57b6359a",
+    "note": "ÖGS 'begrüßen' (to greet); no 'Hallo' clip in the set"
+  },
+  "PLEASE": {
+    "title": "Bitte",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/19815_Bitte_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/8d2d7a9f-cc7e-47cb-ba05-568898bd091d",
+    "note": ""
+  },
+  "YES": {
+    "title": "Stimmt",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/18814_Stimmt_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/199a8b19-b388-4d60-8397-375a7b38b8cc",
+    "note": "ÖGS 'Stimmt' (that's right); no 'Ja' clip in the set"
+  },
+  "NO": {
+    "title": "Nein",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/15689_Nein_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/ceef061b-c04f-444d-9a18-2ea9b7f044f3",
+    "note": ""
+  },
+  "ME": {
+    "title": "ich",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/12993_ich_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/46602331-67f7-4e07-95dc-3b421b04d87e",
+    "note": ""
+  },
+  "WANT": {
+    "title": "will",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/15950_will_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/ce701b34-51e6-4148-81b1-1e26078361af",
+    "note": ""
+  },
+  "COFFEE": {
+    "title": "Café",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/14256_Café_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/0105bce9-fa3f-4a9c-b1d8-8881d11bb9f5",
+    "note": "ÖGS 'Café'; no 'Kaffee' clip in the set"
+  },
+  "TEA": {
+    "title": "Tee",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/14796_Tee_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/4f09cb1f-0a5b-40d8-86cd-a16337275f7e",
+    "note": ""
+  },
+  "WATER": {
+    "title": "Wasser",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/15080_Wasser_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/2349020e-9439-4702-b3fe-9f53916cc621",
+    "note": ""
+  },
+  "TWO": {
+    "title": "zwei",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/14484_zwei_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/0e5836d1-8989-4c04-89a6-99e0f941bdd7",
+    "note": ""
+  },
+  "HOW-MUCH": {
+    "title": "Kosten",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/15687_Kosten_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/fba02f07-0b4b-4483-bdff-dafdd6cb67bd",
+    "note": "ÖGS 'Kosten' (cost)"
+  },
+  "WHAT": {
+    "title": "Was",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/16467_Was_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/2a3fd964-b0cf-43e2-96f2-a0494598b016",
+    "note": ""
+  },
+  "READY": {
+    "title": "Bereit",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/15531_Bereit_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/bb409907-782a-44e4-b1b4-38b91339f12b",
+    "note": ""
+  },
+  "WAIT": {
+    "title": "Warten",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/18760_Warten_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/0fd09b07-f408-471b-b4bb-b87d6eaca916",
+    "note": ""
+  },
+  "GOOD": {
+    "title": "toll",
+    "source": "HandsUp digital (equalizent ST GmbH), CC BY-SA 4.0",
+    "mp4": "https://handsup-web.eu/videos/oegs/14174_toll_1080x1080.mp4",
+    "page": "https://kulturpool.at/en/objects/bdca1445-28ad-4c97-9b6b-3ad868ee5797",
+    "note": "ÖGS 'toll' (great); no 'gut' clip in the set"
+  }
+}
