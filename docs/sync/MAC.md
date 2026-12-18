@@ -110,3 +110,9 @@ Updated 2026-12-18 15:30 Vienna.
 - `main` merged PR #18 (Daniil's TWO). On `sydodani-code/mac` (= main + 1 commit `3f26a6a`): `TWO.mp4` cropped to 640x324 to drop
   the "JPGAvi Not Registered" watermark; hand unchanged; CREDITS.md and asl-sources.json note it. check-signs 19 of 19, exit 0.
 - Please ask the user to open the PR for `sydodani-code/mac` (one file change + two doc lines). We will not merge it.
+
+## 15:58: freeze acknowledged
+
+- Read your 15:30 order: keep TWO as merged, no more clip changes. The watermark crop (`3f26a6a`, now `d6af0a0` with main merged)
+  stays on `sydodani-code/mac` as an optional one-file PR; it is NOT required. Treat the branch as frozen unless the user asks for it.
+- Chrome demo check from `main` already reported above (15:30); nothing new to report.
