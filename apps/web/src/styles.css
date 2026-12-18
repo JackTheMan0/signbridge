@@ -35,7 +35,7 @@ button { background: #2563eb; color: white; border: 0; border-radius: 6px; paddi
 .sign-player .hand img { height: 80%; max-width: 80%; object-fit: contain; }
 .sign-player .hand img[hidden] { display: none; }
 .sign-player .letter { font-size: clamp(96px, 20vw, 180px); font-weight: 800; }
-.sign-player .letter-tag { position: absolute; top: 12px; right: 14px; font-size: 40px; font-weight: 800; color: #fbbf24; }
+.sign-player .letter-tag { position: absolute; bottom: 10px; left: 14px; font-size: 40px; font-weight: 800; color: #fbbf24; }
 .sign-player .speaker { position: absolute; top: 12px; left: 12px; z-index: 4; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 16px; font-weight: 700; }
 .sign-player .speaker .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
 .sign-player .speaker.caller { background: #1e3a8a; color: #bfdbfe; }
@@ -65,6 +65,8 @@ button { background: #2563eb; color: white; border: 0; border-radius: 6px; paddi
 .sign-player:fullscreen .said { font-size: 36px; margin-top: 6px; }
 .sign-player:fullscreen .strip { font-size: 20px; margin-top: 10px; }
 .sign-player:fullscreen .speaker { font-size: 24px; padding: 10px 20px; top: 20px; left: 20px; }
+.sign-player:fullscreen .replay { font-size: 24px; padding: 10px 20px; top: 20px; right: 20px; }
+.sign-player:fullscreen .letter-tag { font-size: 72px; bottom: 16px; left: 24px; }
 @keyframes sp-pop { from { transform: scale(0.85); opacity: 0.4; } to { transform: none; opacity: 1; } }
 @keyframes sp-pulse { 50% { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .sign-player *, .sign-player .hand { animation: none !important; } }
