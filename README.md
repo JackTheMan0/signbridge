@@ -113,5 +113,5 @@ cd apps/web && npm run typecheck
 | `GROK_VISION_MODEL` | `grok-4.7` | Fallback for signs nothing else recognises |
 | `GROK_TTS_VOICE` | `eve` | Reading sentences aloud on the laptop |
 | `SIGN_LANGUAGE` / `SPOKEN_LANGUAGE` | `ASL` / `en` | `OGS` / `de` for Austrian Sign Language and German (no clips yet) |
-| `REJECT_DISTANCE` | `0.873` | Lower it to make the template recogniser stricter. Set from the café template eval |
+| `REJECT_DISTANCE` | `2.825` | Lower it to make the template recogniser stricter. Set so the recorded TWO and HOW-MUCH takes are accepted, with no new false accepts on the café templates |
 | `ANTHROPIC_API_KEY` | none | Optional backup translator when no xAI key is set |
