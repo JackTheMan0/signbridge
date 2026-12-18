@@ -48,9 +48,16 @@ input[type="checkbox"] { accent-color: var(--signer); width: 16px; height: 16px;
 .views button[aria-pressed="true"] { background: var(--rule); color: var(--text); }
 .top .clear { padding: 6px 12px; }
 
-/* The call: your tile on the left, the caller's on the right, the conversation underneath both. */
+/* The call: the signer's tile on the left, the caller's on the right, the conversation underneath both. */
 .call { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr); gap: 16px 24px; }
-.tile { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.side, .tile { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.side-head { margin: 0; color: var(--muted); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-head b { font-size: 20px; font-weight: 800; margin-right: 6px; }
+.signer-side .side-head b { color: var(--signer); }
+.caller-side .side-head b { color: var(--caller); }
+/* Capture controls collapsed (from #20): hidden, not removed, so they keep their state. While a sign is being
+   taught, the camera's name tag turns amber and says so, so nothing is saved unseen. */
+.call:not(.controls-open) .teach, .call:not(.controls-open) .composer { display: none; }
 
 .camera { position: relative; background: #000; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
 /* Same frame as the sign player's: green while your hands are in view, like its green "Signer signing". */
