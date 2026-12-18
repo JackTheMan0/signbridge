@@ -15,6 +15,31 @@ Signer ◀─ clips ─ sign player ◀─ SSE ─ relay ◀─ glosses ─ Grok
 The demo is a café order. The signer signs `HELLO ME WANT COFFEE TWO`, and Percept says *"Hi! I'd like
 two coffees, please."* The caller asks *"Sure, what is your name?"*, and the signer sees `WHAT YOU NAME`.
 
+## Try it in two minutes (no API keys)
+
+Everything below runs without an xAI, Mazed or LiveKit key. You need [uv](https://docs.astral.sh/uv/)
+and Node 20+. uv installs Python 3.12 itself (3.13 is not supported by the TensorFlow pin).
+
+```bash
+make smoke    # starts the API, translates both directions of the café demo, stops it
+make test     # 42 server tests + web typecheck, no webcam needed
+make dev      # API on :8000 and web app on :5173, then open http://localhost:5173 in Chrome
+```
+
+`make smoke` prints the whole demo conversation:
+
+```
+health:    ok=True, 19 recorded signs, 19 clips, 214-sign ASL model, grok=False
+signer ->  HELLO ME WANT COFFEE TWO
+caller <-  {"text":"Hi! I'd like two coffees, please.", ..., "source":"fallback"}
+caller ->  Sure, what is your name?
+signer <-  {"tokens":[{"gloss":"WHAT"},{"gloss":"YOU"},{"gloss":"NAME"}]}
+smoke test passed
+```
+
+With `XAI_API_KEY` in `apps/server/.env`, Grok writes the sentences instead of the phrasebook
+(`"source":"grok"`). The live phone call needs Mazed and LiveKit keys; see [Run it](#run-it).
+
 ## How it works
 
 - **Video never leaves the laptop.** MediaPipe tracks hands and pose in the browser and sends only
@@ -44,8 +69,8 @@ The server is pinned to Python 3.12, which uv installs for you.
 ```bash
 # 1. API on :8000
 cd apps/server
-cp .env.example .env              # add XAI_API_KEY
-uv sync
+cp .env.example .env              # XAI_API_KEY is optional
+uv sync --python 3.12
 uv run uvicorn signbridge.main:app --reload --timeout-graceful-shutdown 2 --port 8000
 ```
 
@@ -94,9 +119,13 @@ apps/
   call/                       Percept-1 LiveKit agent
 data/signs/ASL/<GLOSS>/*.json recorded templates (landmarks only, no video)
 docs/
+scripts/                      dev.sh (API + web), smoke.sh (end-to-end check without keys)
+Makefile                      setup, dev, test, smoke
 ```
 
 ## Tests
+
+`make test` runs the first and last line. Server: 42 tests, about 20 seconds.
 
 ```bash
 cd apps/server && uv run pytest       # recogniser, API, relay, LLM-output validation
