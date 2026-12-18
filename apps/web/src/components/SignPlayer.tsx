@@ -37,6 +37,11 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   const [k, setK] = useState(0); // current letter while fingerspelling
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set()); // glosses whose clip won't load
   const [, rerender] = useState(0);
+  // Gloss whose first frame each slot has decoded. A slot becomes visible only then, so a clip that is
+  // still loading never shows as a black frame: the player keeps its previous look until the frame is there.
+  const [loaded, setLoaded] = useState<readonly (string | undefined)[]>([undefined, undefined]);
+  const markLoaded = (s: number, gloss: string | undefined) =>
+    setLoaded((l) => (l[s] === gloss ? l : l.map((g, n) => (n === s ? gloss : g))));
   const video0 = useRef<HTMLVideoElement>(null);
   const video1 = useRef<HTMLVideoElement>(null);
   const videos = [video0, video1];
@@ -66,7 +71,7 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
     if (!playingClip) return;
     const v = videos[i % 2].current;
     if (v) {
-      v.currentTime = 0;
+      if (v.currentTime !== 0) v.currentTime = 0; // a preloaded clip is already at 0; seeking it would drop its frame
       v.play().catch(() => {}); // muted autoplay is allowed; a load error is handled by onError
     }
     const id = window.setTimeout(() => advanceFrom(i), CLIP_TIMEOUT_MS);
@@ -106,12 +111,14 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
             <video
               key={s}
               ref={ref}
-              className={playingClip && i % 2 === s ? "on" : undefined}
+              className={playingClip && i % 2 === s && gloss && loaded[s] === gloss ? "on" : undefined}
               src={gloss ? clipUrl(gloss) : undefined}
               data-gloss={gloss}
               preload="auto"
               muted
               playsInline
+              onLoadedData={(e) => markLoaded(s, e.currentTarget.dataset.gloss)}
+              onEmptied={() => markLoaded(s, undefined)}
               onEnded={() => playingClip && i % 2 === s && advanceFrom(i)}
               onError={(e) => {
                 const g = e.currentTarget.dataset.gloss;
