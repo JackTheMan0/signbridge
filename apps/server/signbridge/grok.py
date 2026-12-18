@@ -64,7 +64,7 @@ def tts(text: str, *, voice: str | None = None, language: str | None = None) -> 
             "text": text,
             "voice_id": voice or config.GROK_TTS_VOICE,
             "language": language or config.SPOKEN_LANGUAGE,
-            "output_format": "mp3",
+            "output_format": {"codec": "mp3"},  # xAI expects an object here; a bare string is a 422
         },
         timeout=30,
     )
