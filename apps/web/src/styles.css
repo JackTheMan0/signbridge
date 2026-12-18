@@ -1,48 +1,142 @@
+/* --- Page shell (Jack's lane). Colour means who: blue is the caller, green is the signer, amber is a sign gloss. --- */
 :root {
-  font-family: system-ui, -apple-system, sans-serif;
-  color: #e5e7eb;
-  background: #0b0f17;
+  --night: #161a22;
+  --raised: #1d222c;
+  --rule: #2b313d;
+  --text: #eef1f6;
+  --muted: #98a2b3;
+  --caller: #60a5fa;
+  --signer: #4ade80;
+  --gloss: #fbbf24;
+  --problem: #fca5a5;
+  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --caption-h: 132px; /* the same height as .sign-player .captions, so both subtitle bars line up */
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--night);
+  color-scheme: dark;
 }
 body { margin: 0; }
-main { max-width: 1200px; margin: 0 auto; padding: 24px; }
-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
-header h1 { margin: 0; font-size: 28px; }
-header p { margin: 4px 0 0; color: #9ca3af; }
-.tabs { display: flex; gap: 8px; margin: 16px 0 20px; }
-header .tabs { margin: 0; }
-.tabs button.ghost, button.ghost { background: transparent; color: inherit; border: 1px solid #374151; }
-.tabs button.active { background: #2563eb; color: white; border: 0; }
-.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.pill { font-size: 12px; border-radius: 999px; padding: 4px 10px; border: 1px solid #374151; color: #d1d5db; }
-.pill.ok { color: #4ade80; border-color: #14532d; background: #052e16; }
-.pill.warn { color: #fbbf24; border-color: #78350f; background: #1c1408; }
-.pill.bad { color: #fca5a5; border-color: #7f1d1d; background: #1f0a0a; }
-.note { color: #9ca3af; font-size: 13px; margin: 0 0 12px; }
-.note code, .error code { font-family: ui-monospace, monospace; font-size: 12px; }
-.error { color: #fca5a5; font-size: 13px; white-space: pre-wrap; }
-.chips, .tokens, .row { display: flex; flex-wrap: wrap; gap: 8px; }
-.chips { margin-bottom: 12px; max-height: 9.5rem; overflow: auto; }
-.chip { background: #1f2937; color: inherit; border: 0; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
-.chip.known { box-shadow: inset 0 0 0 1px #4ade80; }
-.tokens { margin: 12px 0; min-height: 1.6em; }
-.token { font-family: ui-monospace, monospace; font-size: 12px; padding: 3px 8px; border-radius: 4px; background: #1f2937; }
-.token.spell { background: #3f1d2e; color: #fda4af; }
-.log-panel { margin-top: 20px; }
-button:disabled { opacity: 0.5; cursor: default; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-.panel { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 16px; }
-.panel h2 { margin: 0 0 12px; font-size: 18px; }
-.stage { position: relative; aspect-ratio: 4 / 3; background: #000; border-radius: 8px; overflow: hidden; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Controls */
+button { font: inherit; font-weight: 600; background: var(--rule); color: var(--text); border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+button:hover { background: #363d4b; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--caller); color: #08172e; }
+button.primary:hover:not(:disabled) { background: #8cbcfc; }
+button.quiet, button.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--rule); }
+button.quiet:hover, button.ghost:hover { background: var(--raised); }
+button.quiet[aria-pressed="true"] { color: var(--caller); box-shadow: inset 0 0 0 1px var(--caller); }
+input:not([type]), input[type="text"], textarea { font: inherit; background: var(--raised); color: var(--text); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 12px; }
+input::placeholder { color: #6b7485; }
+input[type="checkbox"] { accent-color: var(--signer); width: 16px; height: 16px; margin: 0; }
+
+/* Page */
+.app { box-sizing: border-box; max-width: 1440px; margin: 0 auto; padding: 12px 24px 16px; display: flex; flex-direction: column; min-height: 100dvh; }
+.app.live { height: 100dvh; min-height: 700px; }
+.top { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.wordmark { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
+.lede { margin: 0; color: var(--muted); flex: 1 1 18rem; }
+.views { display: flex; gap: 2px; padding: 3px; background: var(--raised); border-radius: 8px; }
+.views button { background: transparent; color: var(--muted); padding: 5px 14px; }
+.views button:hover { color: var(--text); background: transparent; }
+.views button[aria-pressed="true"] { background: var(--rule); color: var(--text); }
+.top .clear { padding: 6px 12px; }
+
+/* The call: your tile on the left, the caller's on the right, the conversation underneath both. */
+.call { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr); gap: 16px 24px; }
+.tile { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+.camera { position: relative; background: #000; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+/* Same frame as the sign player's: green while your hands are in view, like its green "Signer signing". */
+.camera::after { content: ""; position: absolute; inset: 0; border-radius: 8px; border: 4px solid transparent; pointer-events: none; z-index: 3; transition: border-color 0.2s; }
+.camera.hands::after { border-color: var(--signer); }
+.stage { position: relative; flex: none; aspect-ratio: 4 / 3; max-height: 48vh; background: #000; overflow: hidden; }
 .stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .mirror { transform: scaleX(-1); }
-.status { color: #9ca3af; font-size: 13px; }
-.glosses { font-family: ui-monospace, monospace; letter-spacing: 0.05em; color: #fbbf24; min-height: 1.4em; }
+.name-tag { position: absolute; top: 12px; left: 12px; z-index: 4; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 16px; font-weight: 700; background: #14532d; color: #bbf7d0; }
+.name-tag .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; opacity: 0.35; transition: opacity 0.2s; }
+.camera.hands .name-tag .dot { opacity: 1; }
+.name-tag.teaching { background: #422006; color: #fde68a; }
+
+.subtitles { flex: none; height: var(--caption-h); box-sizing: border-box; padding: 8px 16px 10px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; text-align: center; background: #05070c; border-top: 1px solid #1f2937; }
+.subtitles p { margin: 0; }
+.subtitles .signs { display: flex; justify-content: safe center; gap: 0 0.45em; font-size: clamp(22px, 3.6vw, 36px); font-weight: 800; letter-spacing: 0.03em; line-height: 1.15; white-space: nowrap; overflow: hidden; }
+.subtitles .signs .cur { color: var(--gloss); }
+.subtitles .said { font-size: clamp(20px, 2.8vw, 30px); font-weight: 600; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.subtitles .hint { font-size: clamp(16px, 2vw, 20px); color: var(--muted); }
+.subtitles .detail { margin-top: 6px; min-height: 1.45em; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.teach { color: var(--muted); border-radius: 8px; }
+.teach summary { cursor: pointer; width: fit-content; padding: 2px 0; color: var(--text); font-weight: 600; }
+.teach .known { margin-left: 10px; color: var(--muted); font-weight: 400; }
+.teach[open] { background: var(--raised); padding: 10px 14px 12px; }
+.teach .field { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--text); }
+.teach .field input { width: 14rem; font-family: var(--mono); text-transform: uppercase; background: var(--night); }
+.teach .help { margin: 8px 0 10px; font-size: 14px; max-width: 62ch; }
+.teach .check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 15px; }
+
+.composer { display: flex; gap: 8px; margin: 0; }
+.composer input { flex: 1; min-width: 0; }
+.problem { margin: 0; font-size: 14px; color: var(--problem); }
+
+/* The conversation: your lines on the left under your camera, the caller's on the right under theirs. */
+.conversation { grid-column: 1 / -1; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+.thread { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 14px 0 4px; display: flex; flex-direction: column; gap: 8px; mask-image: linear-gradient(to bottom, transparent 0, #000 14px); }
+.line { width: calc(50% - 12px); box-sizing: border-box; padding: 4px 0 4px 12px; border-left: 3px solid var(--signer); }
+.line.caller { margin-left: auto; border-left-color: var(--caller); }
+.line .who { font-size: 13px; font-weight: 600; color: var(--signer); }
+.line.caller .who { color: var(--caller); }
+.line .words { margin: 0; font-size: 18px; line-height: 1.35; max-width: 60ch; }
+.line .gloss-line { margin: 2px 0 0; font-family: var(--mono); font-size: 13px; letter-spacing: 0.03em; color: var(--gloss); }
+.thread .empty { color: var(--muted); padding: 8px 0; }
+
+@media (max-width: 900px) {
+  .app.live { height: auto; min-height: 100dvh; }
+  .call { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .thread { max-height: 50vh; }
+  .line { width: 85%; }
+}
+@media (prefers-reduced-motion: reduce) { .camera::after, .name-tag .dot { transition: none; } }
+
+/* Test bench (TestBench.tsx, Daniil's lane): the class names it uses, in the page's tokens. */
+.bench-view { flex: 1; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.panel { background: var(--raised); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; }
+.panel h2 { margin: 0 0 12px; font-size: 18px; }
+.tabs { display: flex; gap: 8px; margin: 16px 0 20px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.pill { font-size: 13px; border-radius: 999px; padding: 3px 10px; border: 1px solid var(--rule); color: #d1d5db; }
+.pill.ok { color: var(--signer); border-color: #14532d; background: #052e16; }
+.pill.warn { color: var(--gloss); border-color: #78350f; background: #1c1408; }
+.pill.bad { color: var(--problem); border-color: #7f1d1d; background: #1f0a0a; }
+.note { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+.note code, .error code { font-family: var(--mono); font-size: 13px; }
+.error { color: var(--problem); font-size: 14px; white-space: pre-wrap; }
+.chips, .tokens, .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips { margin-bottom: 12px; max-height: 9.5rem; overflow: auto; }
+.chip { background: var(--rule); color: inherit; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 400; }
+.chip.known { box-shadow: inset 0 0 0 1px var(--signer); }
+.tokens { margin: 12px 0; min-height: 1.6em; }
+.token { font-family: var(--mono); font-size: 13px; padding: 3px 8px; border-radius: 4px; background: var(--rule); color: var(--gloss); }
+.token.spell { background: #3f1d2e; color: #fda4af; }
+.log-panel { margin-top: 20px; }
+.status { color: var(--muted); font-size: 14px; }
+.glosses { font-family: var(--mono); letter-spacing: 0.05em; color: var(--gloss); min-height: 1.4em; }
 .sentence { font-size: 22px; min-height: 1.4em; }
-.record input, form input { background: #0b0f17; color: inherit; border: 1px solid #374151; border-radius: 6px; padding: 6px 8px; }
-form { display: flex; gap: 8px; margin-top: 12px; }
-form input { flex: 1; }
-button { background: #2563eb; color: white; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.panel form { display: flex; gap: 8px; margin-top: 12px; }
+.panel form input { flex: 1; min-width: 0; }
+.log { list-style: none; padding: 0; margin: 12px 0 0; font-size: 15px; max-height: 180px; overflow-y: auto; }
+.log li { padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.log li.from_signer b { color: var(--signer); }
+.log li.to_signer b { color: var(--caller); }
+
 /* --- Sign player (SignPlayer.tsx, sydodani-code lane). Keep these rules together. --- */
 .sign-player { position: relative; background: #000; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
 /* Clip area on top, caption bar below it: captions never cover the hands, whatever the clip's aspect. */
@@ -92,7 +186,3 @@ button { background: #2563eb; color: white; border: 0; border-radius: 6px; paddi
 @keyframes sp-pop { from { transform: scale(0.85); opacity: 0.4; } to { transform: none; opacity: 1; } }
 @keyframes sp-pulse { 50% { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .sign-player *, .sign-player .hand { animation: none !important; } }
-.log { list-style: none; padding: 0; margin: 12px 0 0; font-size: 14px; max-height: 180px; overflow-y: auto; }
-.log li { padding: 4px 0; border-bottom: 1px solid #1f2937; }
-.log li.from_signer b { color: #4ade80; }
-.log li.to_signer b { color: #60a5fa; }
