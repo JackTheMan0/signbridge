@@ -1,56 +1,63 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Conversation } from "./components/Conversation";
 import { SignerPanel } from "./components/SignerPanel";
 import { SpeakerPanel } from "./components/SpeakerPanel";
 import { TestBench } from "./components/TestBench";
+import { useRelay } from "./lib/useRelay";
 import "./styles.css";
 
-type View = "demo" | "bench";
+type View = "live" | "bench";
 
 function App() {
-  const [view, setView] = useState<View>("demo");
-  // Record mode, local TTS and the typed stand-in for the caller stay in the panels, hidden until asked for.
+  const [view, setView] = useState<View>("live");
+  // Record mode, local readout, and the typed stand-in for the caller stay in the tiles, hidden until asked for.
   const [controls, setControls] = useState(false);
+  const relay = useRelay();
 
   return (
-    <main>
-      <header>
-        <div>
-          <h1>SignBridge</h1>
-          <p className="lede">A Deaf signer and a hearing caller order coffee, each in their own language.</p>
-        </div>
-        <nav className="tabs">
-          {view === "demo" && (
-            <button type="button" className={controls ? "active" : "ghost"} aria-pressed={controls} onClick={() => setControls((c) => !c)}>
-              {controls ? "Hide capture controls" : "Capture controls"}
-            </button>
-          )}
-          <button type="button" className={view === "bench" ? "active" : "ghost"} onClick={() => setView(view === "bench" ? "demo" : "bench")}>
-            {view === "bench" ? "Back to demo" : "Test bench"}
+    <div className={`app ${view}`}>
+      <header className="top">
+        <h1 className="wordmark">SignBridge</h1>
+        <p className="lede">Sign to a hearing caller. Their words come back to you as signs.</p>
+        <nav className="views" aria-label="View">
+          <button type="button" aria-pressed={view === "live"} onClick={() => setView("live")}>
+            Live call
+          </button>
+          <button type="button" aria-pressed={view === "bench"} onClick={() => setView("bench")}>
+            Test bench
           </button>
         </nav>
+        {view === "live" && (
+          <button type="button" className="quiet" aria-pressed={controls} onClick={() => setControls((open) => !open)}>
+            {controls ? "Hide capture controls" : "Capture controls"}
+          </button>
+        )}
+        {view === "live" && relay.log.length > 0 && (
+          <button type="button" className="quiet clear" onClick={relay.clear}>
+            Clear conversation
+          </button>
+        )}
       </header>
-      {view === "bench" ? (
-        <TestBench />
+      {view === "live" ? (
+        <main className={`call${controls ? " controls-open" : ""}`}>
+          <SignerPanel />
+          <SpeakerPanel
+            tokens={relay.tokens}
+            sentence={relay.sentence}
+            speaker={relay.speaker}
+            pending={relay.pending}
+            error={relay.error}
+            onSend={relay.sendAsCaller}
+          />
+          <Conversation log={relay.log} />
+        </main>
       ) : (
-        <div className={`grid demo${controls ? " controls-open" : ""}`}>
-          <div className="side signer-side">
-            <div className="side-head">
-              <span className="who">Deaf signer</span>
-              <span className="what">Signs to the camera. The caller hears it in English.</span>
-            </div>
-            <SignerPanel />
-          </div>
-          <div className="side caller-side">
-            <div className="side-head">
-              <span className="who">Hearing caller</span>
-              <span className="what">Speaks on the call. The signer sees it in signs.</span>
-            </div>
-            <SpeakerPanel />
-          </div>
-        </div>
+        <main className="bench-view">
+          <TestBench />
+        </main>
       )}
-    </main>
+    </div>
   );
 }
 

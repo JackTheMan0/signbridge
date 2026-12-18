@@ -1,59 +1,42 @@
-// Speech -> Sign. Caller lines arrive on the relay with Grok's sign tokens attached.
+// Speech -> Sign. The caller's tile: their words as sign clips, and a box to stand in for them.
+// Caller lines arrive on the relay with sign tokens attached (see lib/useRelay.ts).
 // The mic and text box stand in for the caller when the LiveKit call isn't connected.
-import { useEffect, useRef, useState } from "react";
-import { resetRelay, sendCallerText, subscribeRelay, type RelayMessage, type SignToken } from "../lib/api";
+import { useRef, useState } from "react";
+import type { SignToken } from "../lib/api";
 import { SignPlayer, type Speaker } from "./SignPlayer";
 
 type SR = { start(): void; stop(): void; lang: string; interimResults: boolean; onresult: (e: any) => void; onend: () => void };
 
-export function SpeakerPanel() {
+interface Props {
+  tokens: SignToken[];
+  sentence?: string;
+  speaker?: Speaker;
+  pending: boolean;
+  error?: string;
+  onSend: (text: string) => void;
+}
+
+export function SpeakerPanel({ tokens, sentence, speaker, pending, error, onSend }: Props) {
   const [text, setText] = useState("");
-  const [tokens, setTokens] = useState<SignToken[]>([]);
-  const [sentence, setSentence] = useState<string>(); // the caller's words, captioned under the signs
-  const [speaker, setSpeaker] = useState<Speaker>(); // undefined: SignPlayer shows "Caller" while signs play
   const [listening, setListening] = useState(false);
-  const [waiting, setWaiting] = useState(false);
+  const [micError, setMicError] = useState<string>();
   const rec = useRef<SR | null>(null);
-  const [log, setLog] = useState<RelayMessage[]>([]);
 
-  // Caller lines from the call agent (or the box below) arrive here already translated to signs.
-  useEffect(
-    () =>
-      subscribeRelay((m) => {
-        setLog((l) => [...l.slice(-20), m]);
-        if (m.direction === "to_signer" && m.payload.tokens) {
-          setTokens(m.payload.tokens);
-          setSentence(m.text);
-          setSpeaker(undefined);
-          setWaiting(false);
-        }
-        if (m.direction === "from_signer") setSpeaker("signer");
-      }),
-    [],
-  );
-
-  const translate = async (t: string) => {
+  const send = (t: string) => {
     if (!t.trim()) return;
     setText(t);
-    setTokens([]);
-    setSentence(undefined);
-    setWaiting(true);
-    try {
-      await sendCallerText(t);
-    } catch (e) {
-      setWaiting(false);
-      alert(`Couldn't translate: ${e}`);
-    }
+    onSend(t);
   };
 
   const toggleMic = () => {
     if (listening) return rec.current?.stop();
     const Ctor = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!Ctor) return alert("Browser speech recognition unavailable: type instead.");
+    if (!Ctor) return setMicError("This browser can't listen. Type the caller's line instead.");
+    setMicError(undefined);
     const r: SR = new Ctor();
     r.lang = "en-US";
     r.interimResults = false;
-    r.onresult = (e) => translate(e.results[e.results.length - 1][0].transcript);
+    r.onresult = (e) => send(e.results[e.results.length - 1][0].transcript);
     r.onend = () => setListening(false);
     rec.current = r;
     r.start();
@@ -61,39 +44,37 @@ export function SpeakerPanel() {
   };
 
   return (
-    <section className="panel">
-      <h2>Speech → Signer</h2>
+    <section className="tile caller-tile" aria-label="The caller, in signs">
       <SignPlayer tokens={tokens} sentence={sentence} speaker={speaker} />
-      {waiting && <p className="status">Translating…</p>}
       <form
+        className="composer"
         onSubmit={(e) => {
           e.preventDefault();
-          translate(text);
+          send(text);
         }}
       >
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Say or type something…" />
-        <button type="button" onClick={toggleMic}>{listening ? "Stop" : "🎤 Speak"}</button>
-        <button type="submit">Sign it</button>
-        <button
-          type="button"
-          onClick={() => {
-            resetRelay();
-            setLog([]);
-            setTokens([]);
-            setSentence(undefined);
-            setSpeaker(undefined);
-          }}
-        >
-          Reset
+        <label htmlFor="caller-line" className="sr-only">
+          A line for the caller
+        </label>
+        <input
+          id="caller-line"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Type what the caller says"
+          autoComplete="off"
+        />
+        <button type="button" className="quiet" onClick={toggleMic} aria-pressed={listening}>
+          {listening ? "Stop listening" : "Listen"}
+        </button>
+        <button type="submit" className="primary" disabled={pending || !text.trim()}>
+          {pending ? "Translating…" : "Show in signs"}
         </button>
       </form>
-      <ul className="log">
-        {log.map((m) => (
-          <li key={m.ts} className={m.direction}>
-            <b>{m.direction === "to_signer" ? "Caller" : "Signer"}:</b> {m.text}
-          </li>
-        ))}
-      </ul>
+      {(error || micError) && (
+        <p className="problem" role="alert">
+          {error ?? micError}
+        </p>
+      )}
     </section>
   );
 }
