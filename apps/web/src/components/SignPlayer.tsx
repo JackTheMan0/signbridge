@@ -1,52 +1,177 @@
-// Plays a sequence of sign tokens.
-// MVP renderer: a video clip per gloss from /public/signs/<GLOSS>.mp4 (record these yourselves),
-// falling back to fingerspelling letter cards. Stretch goal: drive a 3D avatar from pose sequences.
-import { useEffect, useState } from "react";
+// Plays a sequence of sign tokens for the signer, with big captions the room can read.
+// Each gloss plays /public/signs/<GLOSS>.mp4. A token without a clip, or whose clip fails to load,
+// is fingerspelled: /public/signs/letters/<L>.png when that image exists, the plain letter otherwise.
+// Two <video> elements take turns (token index % 2), so the next clip is already loaded when the
+// current one ends and there is no black frame between signs.
+import { useEffect, useRef, useState } from "react";
 import type { SignToken } from "../lib/api";
 
 const LETTER_MS = 450;
+const CLIP_TIMEOUT_MS = 8000; // a clip that never loads or never ends must not stall the sentence
 
-export function SignPlayer({ tokens }: { tokens: SignToken[] }) {
-  const [i, setI] = useState(0);
-  const [letter, setLetter] = useState<string | null>(null);
+export type Speaker = "caller" | "signer" | "idle";
+
+const SPEAKER_LABEL: Record<Speaker, string> = {
+  caller: "Caller speaking",
+  signer: "Signer signing",
+  idle: "Waiting for the caller",
+};
+
+const clipUrl = (gloss: string) => `/signs/${encodeURIComponent(gloss)}.mp4`;
+const lettersOf = (gloss: string) => gloss.replace(/[^A-Z]/gi, "").toUpperCase().split("");
+// Letter PNGs that loaded or 404'd, so each is requested once and the plain letter shows meanwhile.
+const letterImages = new Map<string, boolean>();
+
+interface Props {
+  tokens: SignToken[];
+  /** The caller's words in English, shown under the signs. */
+  sentence?: string;
+  /** Who is talking right now. Without it the badge says "Caller" while signs play. */
+  speaker?: Speaker;
+}
+
+export function SignPlayer({ tokens, sentence, speaker }: Props) {
+  const [i, setI] = useState(0); // current token
+  const [k, setK] = useState(0); // current letter while fingerspelling
+  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set()); // glosses whose clip won't load
+  const [, rerender] = useState(0);
+  const video0 = useRef<HTMLVideoElement>(null);
+  const video1 = useRef<HTMLVideoElement>(null);
+  const videos = [video0, video1];
+
+  // New sentence: start from the top in the same render, so no effect runs on a stale index.
+  const [shown, setShown] = useState(tokens);
+  if (shown !== tokens) {
+    setShown(tokens);
+    setI(0);
+    setK(0);
+  }
+
+  const isClip = (t: SignToken | undefined) => !!t && !t.fingerspell && !failed.has(t.gloss);
   const tok = tokens[i];
+  const playingClip = isClip(tok);
+  const advanceFrom = (j: number) => setI((n) => (n === j ? n + 1 : n));
 
-  useEffect(() => setI(0), [tokens]);
+  // Slot s holds the first clip at or after the current token whose index has parity s:
+  // the clip playing now in one slot, the next clip preloading in the other.
+  const slotGloss = (s: number) => {
+    for (let j = i; j < tokens.length; j++) if (j % 2 === s && isClip(tokens[j])) return tokens[j].gloss;
+    return undefined;
+  };
 
+  // Play the current clip. The timeout moves on if it never ends.
   useEffect(() => {
-    if (!tok?.fingerspell) return;
-    const letters = tok.gloss.replace(/[^A-Z]/gi, "").toUpperCase().split("");
-    let k = 0;
-    setLetter(letters[0] ?? null);
+    if (!playingClip) return;
+    const v = videos[i % 2].current;
+    if (v) {
+      v.currentTime = 0;
+      v.play().catch(() => {}); // muted autoplay is allowed; a load error is handled by onError
+    }
+    const id = window.setTimeout(() => advanceFrom(i), CLIP_TIMEOUT_MS);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i, tokens, playingClip]);
+
+  // Fingerspell the current token one letter at a time.
+  useEffect(() => {
+    if (!tok || playingClip) return;
+    const n = lettersOf(tok.gloss).length;
+    if (n === 0) return advanceFrom(i);
+    setK(0);
+    let step = 0;
     const id = window.setInterval(() => {
-      k += 1;
-      if (k >= letters.length) {
+      step += 1;
+      if (step >= n) {
         window.clearInterval(id);
-        setLetter(null);
-        setI((n) => n + 1);
-      } else setLetter(letters[k]);
+        advanceFrom(i);
+      } else setK(step);
     }, LETTER_MS);
     return () => window.clearInterval(id);
-  }, [tok]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i, tokens, playingClip]);
 
-  if (!tok) return <div className="sign-player idle">Waiting for speech…</div>;
+  const finished = tokens.length > 0 && i >= tokens.length;
+  const who: Speaker = speaker ?? (tok ? "caller" : "idle");
+  const letters = tok && !playingClip ? lettersOf(tok.gloss) : [];
+  const letter = letters[Math.min(k, letters.length - 1)];
 
   return (
-    <div className="sign-player">
-      {tok.fingerspell ? (
-        <div className="letter">{letter}</div>
-      ) : (
-        <video
-          key={`${i}-${tok.gloss}`}
-          src={`/signs/${encodeURIComponent(tok.gloss)}.mp4`}
-          autoPlay
-          muted
-          playsInline
-          onEnded={() => setI((n) => n + 1)}
-          onError={() => setI((n) => n + 1)}
-        />
+    <div className={`sign-player ${who}`}>
+      {videos.map((ref, s) => {
+        const gloss = slotGloss(s);
+        return (
+          <video
+            key={s}
+            ref={ref}
+            className={playingClip && i % 2 === s ? "on" : undefined}
+            src={gloss ? clipUrl(gloss) : undefined}
+            data-gloss={gloss}
+            preload="auto"
+            muted
+            playsInline
+            onEnded={() => playingClip && i % 2 === s && advanceFrom(i)}
+            onError={(e) => {
+              const g = e.currentTarget.dataset.gloss;
+              if (g) setFailed((f) => new Set(f).add(g)); // fingerspell it instead
+            }}
+          />
+        );
+      })}
+
+      {letter && (
+        <div className="hand" key={`${i}-${k}`}>
+          {letterImages.get(letter) ? <div className="letter-tag">{letter}</div> : <div className="letter">{letter}</div>}
+          {letterImages.get(letter) !== false && (
+            <img
+              src={`/signs/letters/${letter}.png`}
+              alt={`Fingerspelled letter ${letter}`}
+              hidden={!letterImages.get(letter)}
+              onLoad={() => {
+                if (!letterImages.get(letter)) rerender((x) => x + 1);
+                letterImages.set(letter, true);
+              }}
+              onError={() => letterImages.set(letter, false)}
+            />
+          )}
+        </div>
       )}
-      <div className="caption">{tokens.map((t, k) => (k === i ? `[${t.gloss}]` : t.gloss)).join(" ")}</div>
+
+      {!tokens.length && <div className="idle-text">Waiting for speech…</div>}
+
+      <div className={`speaker ${who}`} role="status">
+        <span className="dot" />
+        {SPEAKER_LABEL[who]}
+      </div>
+
+      {finished && (
+        <button className="replay" type="button" onClick={() => setI(0)}>
+          ↻ Replay
+        </button>
+      )}
+
+      {tokens.length > 0 && (
+        <div className="captions" aria-live="polite">
+          <div className={finished ? "now all" : "now"}>
+            {finished && (sentence ?? tokens.map((t) => t.gloss.replace(/-/g, " ")).join(" "))}
+            {tok && playingClip && tok.gloss.replace(/-/g, " ")}
+            {tok &&
+              !playingClip &&
+              letters.map((l, n) => (
+                <span key={n} className={n === k ? "cur" : undefined}>
+                  {l}
+                </span>
+              ))}
+          </div>
+          {sentence && !finished && <div className="said">“{sentence}”</div>}
+          <div className="strip">
+            {tokens.map((t, n) => (
+              <span key={n} className={[n === i ? "cur" : "", isClip(t) ? "" : "spelled"].join(" ").trim() || undefined}>
+                {t.gloss}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
