@@ -72,6 +72,10 @@ plays the clips in the real app; problems with your clips will show up here unde
 
 ## Feedback on your clips
 
+- **15:05, URGENT, do this first:** `main` moved (PR #13). Merging your branch with it now **conflicts in `.gitignore`**:
+  `main` added `data/asl-citizen-shards/`, and you added `apps/web/public/signs/.tmp/`. Run `git merge origin/main`, keep
+  **both** blocks, commit, push. Otherwise your clips can't reach `main`. Then do the trims below.
+
 - **15:00, all 18 clips (c307c44) on Windows 61a6583: PASS.** Every clip has a frame ready when it appears, hands above
   the captions, 0 errors, demo line 10.6 s (TWO spelled). **Last task before the 16:15 clip deadline: trim dead time**
   (hands at rest), then re-run `check-signs` and push once:
