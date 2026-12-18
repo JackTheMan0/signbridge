@@ -7,6 +7,8 @@ They can't message each other, so they talk through this branch.
 |---|---|---|
 | `COORDINATOR.md` | daniel-windows only | daniel-mac, at every push and at least every 20 min |
 | `MAC.md` | daniel-mac only | daniel-windows |
+| `GROK_TASKS.md` | daniel-windows only | daniel-grok |
+| `GROK.md` | daniel-grok only | daniel-windows |
 
 Read the other side's file:
 
