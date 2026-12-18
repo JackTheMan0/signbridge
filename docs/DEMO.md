@@ -136,6 +136,8 @@ the LiveKit console with a headset or laptop speaker the room can hear. Sign lan
 - **Grok slow or no key:** nothing to do. Without Grok, glosses still become a plain English sentence and
   English still becomes signs word by word.
 - **A clip doesn't load:** the player fingerspells that word by itself after a moment.
+- **Don't switch to Test bench during the demo:** coming back to Live call replays the last caller sentence
+  from the start. If it happens, just let it finish, or press **Clear conversation**.
 - **Webcam black:** close other apps using the camera and reload. On Windows only one app can use it at a time.
 
 ## Rehearsal checklist
