@@ -16,6 +16,43 @@
     "item_or_page_url": "https://archive.org/details/coffeeASL",
     "download_url": "https://archive.org/download/coffeeASL/coffee.mp4",
     "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
-    "trim": { "start": 0, "duration": 2.3 }
+    "trim": {
+      "start": 0,
+      "duration": 2.3
+    }
+  },
+  "WHAT": {
+    "title": "what",
+    "item_or_page_url": "https://archive.org/details/whatASL",
+    "download_url": "https://archive.org/download/whatASL/what.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0,
+      "duration": 2.8
+    }
+  },
+  "NAME": {
+    "title": "name,call",
+    "item_or_page_url": "https://archive.org/details/namecallASL",
+    "download_url": "https://archive.org/download/namecallASL/name%2Ccall.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+  },
+  "THANK-YOU": {
+    "title": "thank",
+    "item_or_page_url": "https://archive.org/details/thankASL",
+    "download_url": "https://archive.org/download/thankASL/thank.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+  },
+  "YES": {
+    "title": "yes,aye,affirmative",
+    "item_or_page_url": "https://archive.org/details/yesayeaffirmativeASL",
+    "download_url": "https://archive.org/download/yesayeaffirmativeASL/yes%2Caye%2Caffirmative.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
+  },
+  "PLEASE": {
+    "title": "please",
+    "item_or_page_url": "https://archive.org/details/pleaseASL",
+    "download_url": "https://archive.org/download/pleaseASL/please.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)"
   }
 }
