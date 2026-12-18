@@ -53,6 +53,8 @@ class SignerLine(BaseModel):
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
+    from .recognizer.kaggle_asl import available
+
     clip_dir = config.SIGN_CLIP_DIR
     clips = sorted(p.stem.upper() for p in clip_dir.glob("*.mp4")) if clip_dir.exists() else []
     lexicon = text_to_sign.available_glosses(clip_dir, recogniser.vocabulary, config.TEMPLATE_DIR / "lexicon.txt")
@@ -67,6 +69,7 @@ def health() -> dict[str, Any]:
         "grok": bool(config.XAI_API_KEY),
         "mazed": bool(config.MAZED_API_KEY),
         "text_model": config.GROK_TEXT_MODEL,
+        "asl_model": available(),
     }
 
 

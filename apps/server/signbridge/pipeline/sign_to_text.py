@@ -2,7 +2,8 @@
 
 1. Template recogniser (DTW over MediaPipe landmarks): fast, cheap, accurate for the
    vocabulary we recorded.
-2. Grok vision fallback on sampled keyframes when the recogniser rejects a clip.
+2. ASL only: the MIT 250-sign model when a template misses (see recognizer/kaggle_asl.py).
+3. Grok vision fallback on sampled keyframes when nothing else recognises the clip.
 3. Grok composes the gloss stream into a fluent spoken-language sentence. Sign languages
    have their own grammar (topic-comment order, no articles, tense by time markers), so a
    word-for-word gloss would sound broken; the LLM does the grammar.
@@ -22,7 +23,7 @@ from .spoken import compose_glosses
 class Recognition:
     gloss: str | None
     confidence: float
-    source: str  # "template" | "grok" | "none"
+    source: str  # "template" | "kaggle" | "grok" | "none"
 
 
 VISION_SYSTEM = (
@@ -45,6 +46,12 @@ def recognise(
     match = rec.recognise(frames)
     if match:
         return Recognition(match.gloss, match.confidence, "template")
+    if config.SIGN_LANGUAGE.upper() == "ASL":
+        from ..recognizer.kaggle_asl import recognise_asl
+
+        guess = recognise_asl(frames)
+        if guess:
+            return Recognition(guess.gloss, guess.confidence, "kaggle")
     if not keyframes or not config.XAI_API_KEY:
         return Recognition(None, 0.0, "none")
     answer = grok.see(
