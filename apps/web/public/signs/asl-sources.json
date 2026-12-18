@@ -171,7 +171,8 @@
     "item_or_page_url": "https://archive.org/details/twoASL",
     "download_url": "https://archive.org/download/twoASL/two.mp4",
     "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
-    "convertTrim": 0
+    "convertTrim": 0,
+    "note": "Rendered 3D hand on white (not a human signer). Bottom 36 px cropped to remove the 'JPGAvi Not Registered' watermark (640x324); the crop is applied by hand, fetch-asl.mjs re-downloads the uncropped source."
   },
   "HELLO": {
     "title": "Hello1.ogv",
