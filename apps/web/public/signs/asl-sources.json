@@ -184,5 +184,71 @@
       "start": 0.15,
       "duration": 2.25
     }
+  },
+  "HAVE": {
+    "title": "have,possess,hold,own,got",
+    "item_or_page_url": "https://archive.org/details/havepossessholdowngotASL",
+    "download_url": "https://archive.org/download/havepossessholdowngotASL/have%2Cpossess%2Chold%2Cown%2Cgot.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.45,
+      "duration": 1.35
+    },
+    "convertTrim": 0
+  },
+  "FEVER": {
+    "title": "fever",
+    "item_or_page_url": "https://archive.org/details/feverASL",
+    "download_url": "https://archive.org/download/feverASL/fever.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.3,
+      "duration": 4.2
+    },
+    "convertTrim": 0
+  },
+  "FOR": {
+    "title": "for",
+    "item_or_page_url": "https://archive.org/details/forASL",
+    "download_url": "https://archive.org/download/forASL/for.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.35,
+      "duration": 1.3
+    },
+    "convertTrim": 0
+  },
+  "NOW": {
+    "title": "now",
+    "item_or_page_url": "https://archive.org/details/nowASL",
+    "download_url": "https://archive.org/download/nowASL/now.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.15,
+      "duration": 1.35
+    },
+    "convertTrim": 0
+  },
+  "TEN": {
+    "title": "ten",
+    "item_or_page_url": "https://archive.org/details/tenASL",
+    "download_url": "https://archive.org/download/tenASL/ten.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.35,
+      "duration": 1.45
+    },
+    "convertTrim": 0
+  },
+  "IT": {
+    "title": "it,it's",
+    "item_or_page_url": "https://archive.org/details/ititsASL",
+    "download_url": "https://archive.org/download/ititsASL/it%2Cit%27s.mp4",
+    "licence": "Public Domain (archive.org metadata rights; Center for Accessible Technology in Sign, Georgia Tech)",
+    "trim": {
+      "start": 0.75,
+      "duration": 1.55
+    },
+    "convertTrim": 0
   }
 }
