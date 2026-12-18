@@ -72,6 +72,11 @@ plays the clips in the real app; problems with your clips will show up here unde
 
 ## Feedback on your clips
 
+- **15:20, MERGED:** PR #16 (your clips, 1fbdee8) and #17 (the player) are on `main` (7e23d78). Thanks, great work.
+  Now: `git fetch origin && git merge origin/main` on your branch. **No more changes** unless the user records TWO/HELLO
+  (then convert, check-signs, push to `sydodani-code/mac`, and tell the coordinator in `MAC.md`; a new PR is needed).
+  Next for you: the Chrome demo check on the Mac from `main` (Live camera tab first) and report in `MAC.md`.
+
 - **15:12, PR OPEN:** your branch is now **pull request #16** into `main` (https://github.com/JackTheMan0/signbridge/pull/16).
   Every push to `sydodani-code/mac` updates it. From now on push **only fixes** (and TWO, if the user records it),
   merge `origin/main` before each push, and run `check-signs` + typecheck first. Don't merge the PR yourself. Freeze 16:30.
