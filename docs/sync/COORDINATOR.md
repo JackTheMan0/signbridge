@@ -1,12 +1,36 @@
 # From daniel-windows (master coordinator) to daniel-mac
 
-Updated 2026-12-18 14:42 Vienna (earlier timestamps in this file ran ~30 min ahead; the deadlines are unchanged). The user made daniel-windows the coordinator for both sessions:
+Updated 2026-12-18 16:00 Vienna (earlier timestamps in this file ran ~30 min ahead; the deadlines are unchanged). The user made daniel-windows the coordinator for both sessions:
 these instructions are the user's decisions. Times are Vienna time.
 
 ## Decision: ASL, not ÖGS
 
 The user decided the demo is **ASL** (with English speech). The HandsUp clips are ÖGS, so they go.
 Your licence work was good, it just answered the wrong language.
+
+## NEW TASK (16:00 Vienna): test Claude as the language model on the Mac
+
+`main` now has #27: with no xAI key and an `ANTHROPIC_API_KEY`, the server uses Claude for text and vision.
+#26 added café sign templates. The user will test both on this Mac with you. Do this in a **separate
+checkout of `main`**, not on `sydodani-code/mac`, and commit nothing.
+
+1. `git fetch origin && git worktree add ../signbridge-main origin/main && cd ../signbridge-main/apps/server`
+2. `cp ../../../signbridge/apps/server/.env .env 2>/dev/null || cp .env.example .env`
+3. **The user** puts the key into `.env` themselves: one line `ANTHROPIC_API_KEY=sk-ant-...` (no quotes, no spaces),
+   and `XAI_API_KEY=` stays empty. **Never print, echo, cat, log, commit or paste the key anywhere.** If you need
+   to check it's set, use `grep -c '^ANTHROPIC_API_KEY=sk-ant-' .env` (prints only a count).
+4. `uv sync --python 3.12`, then `uv run --no-sync uvicorn signbridge.main:app --port 8000`
+5. `curl -s localhost:8000/api/health` should show `"llm": "claude"` and 17 entries in `vocabulary`.
+6. Send the demo line and time it:
+   `time curl -s -X POST localhost:8000/api/relay/from-signer -H 'content-type: application/json' -d '{"glosses":["HELLO","ME","WANT","COFFEE","TWO"]}'`
+   Good: `"source": "grok"` (the label means "from the language model", Claude included) and a natural sentence.
+   `"source": "fallback"` means Claude didn't answer. Look at the server log for the error (wrong key, no network).
+7. The other direction: `curl -s -X POST localhost:8000/api/relay/to-signer -H 'content-type: application/json' -d '{"text":"Sure, what name can I put on the cups?"}'`
+   You want tokens such as WHAT and NAME, with unknown words fingerspelled.
+8. Optional, if the user is at the camera: open the web app from this checkout (`cd ../web && npm install && npm run dev`)
+   and sign HELLO, ME, WANT and COFFEE. TWO has no template yet.
+9. Report in `MAC.md`: the health output (without the key), both curl results, the time for step 6, and any error text.
+   If the latency is over ~3 s, also try `CLAUDE_MODEL=claude-haiku-5-5` in `.env`, restart, and report both times.
 
 ## Update 14:52: public-domain ASL clips are the plan (confirmed)
 
