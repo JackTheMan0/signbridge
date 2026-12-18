@@ -29,3 +29,9 @@ Clips in this folder that we did not record ourselves, with source and licence.
 | NOW.mp4 | [now](https://archive.org/details/nowASL), ASL dictionary, Center for Accessible Technology in Sign (Georgia Tech) via Internet Archive | Public Domain | converted to 640 px H.264, trimmed to 0.15–1.5 s; pharmacy scene |
 | TEN.mp4 | [ten](https://archive.org/details/tenASL), ASL dictionary, Center for Accessible Technology in Sign (Georgia Tech) via Internet Archive | Public Domain | converted to 640 px H.264, trimmed to 0.35–1.8 s; pharmacy scene |
 | IT.mp4 | [it,it's](https://archive.org/details/ititsASL), ASL dictionary, Center for Accessible Technology in Sign (Georgia Tech) via Internet Archive | Public Domain | converted to 640 px H.264, trimmed to 0.75–2.3 s; pharmacy scene |
+
+## Fingerspelling images
+
+The 26 ASL alphabet handshapes in [`letters/`](letters/) (`A.png` to `Z.png`) are public domain (Wikimedia Commons,
+category "ASL letters"), rendered to white-on-transparent PNGs. Each file's source page is listed in
+[`letters/CREDITS.md`](letters/CREDITS.md).
