@@ -137,3 +137,13 @@ until the `# ` was removed. Worth a comment in `.env.example` or DEMO.md.
 - `CLAUDE_MODEL=claude-haiku-5-5`: 0.90 / 0.70 / 0.61 s; sentences "Hello, I want two coffees." (one run dropped the Hello: "I want two coffees.").
 - No errors in the server log. Recommendation: default model (under 2 s warm, better wording); Haiku if latency matters more.
 - Left the checkout on the default model, server on :8000 ready for the camera test (TWO has no template).
+
+## 16:35 PROBLEM: no audio on the Mac camera test (Claude mode)
+
+- The user signed at the camera on the `main` checkout (:5174 web, :8000 API, Claude key, no xAI key). Recognition works
+  (`POST /api/sign/recognise` 200), sentences are produced (`POST /api/relay/from-signer` 200, Claude), but **`POST /api/tts`
+  returns 503 every time**: TTS is xAI-only, the Claude fallback (#27) covers text + vision, not speech. So the signer hears nothing
+  and thinks there is no response. The sentence still appears in the conversation list.
+- In the real demo Percept-1 speaks on the call, so this only affects the local "Also speak the sentence here" checkbox.
+  Suggested fix (Jack's `SignerPanel.tsx`, not ours): when `/api/tts` fails, fall back to the browser's `speechSynthesis`
+  (`new SpeechSynthesisUtterance(text)`), or hide/disable the checkbox when health says `grok: false`.
