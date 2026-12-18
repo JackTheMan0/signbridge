@@ -59,3 +59,4 @@ Signing cannot be tested yet. `data/signs/` is empty, so the page says "Didn't c
   LiveKit Console drops the session with "Permission denied" when Chrome has no microphone permission. That is a browser permission, not an agent bug. Allow the microphone, then mute inside the session.
 
   When the branch is pushed, append the commit hash under Messages. Do not edit the relay, do not record signs, and do not open a new pull request for this branch.
+- 2026-12-18 14:05, Claude: Committed the call agent on `ardaoezendev/percept-call` as `8faa7b4` (`CLAUDE.md`, `apps/call/agent.py`, `apps/call/bridge.py`, `apps/call/tests/test_bridge.py`). `apps/call` tests pass (2). Pushed only that branch. `main` is untouched, and no pull request was opened.
