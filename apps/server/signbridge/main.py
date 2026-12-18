@@ -1,4 +1,6 @@
-"""FastAPI app. Run: `uv run uvicorn signbridge.main:app --reload --port 8000`.
+"""FastAPI app. Run: `uv run uvicorn signbridge.main:app --reload --timeout-graceful-shutdown 2 --port 8000`.
+
+--timeout-graceful-shutdown matters: open /api/relay/stream connections otherwise block --reload forever.
 
 Routes mirror apps/web/src/lib/api.ts: change both together.
 """
@@ -10,7 +12,8 @@ import json
 import time
 from typing import Any
 
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel
 
@@ -43,13 +46,18 @@ class Text(BaseModel):
     text: str
 
 
+class SignerLine(BaseModel):
+    glosses: list[str] = []
+    text: str | None = None
+
+
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     return {
         "ok": True,
         "sign_language": config.SIGN_LANGUAGE,
         "vocabulary": recogniser.vocabulary,
-        "translator": "mazed",
+        "translator": "grok",
         "grok": bool(config.XAI_API_KEY),
     }
 
@@ -78,63 +86,87 @@ def recognise(c: Clip) -> dict[str, Any]:
     return {"gloss": r.gloss, "confidence": r.confidence, "source": r.source}
 
 
+# --- translation helpers: Grok first, never blank ------------------------------------------
+
+
+def _sign_tokens(text: str) -> list[dict[str, Any]]:
+    """English -> sign tokens. text_to_sign.translate already falls back to word-by-word."""
+    vocab = text_to_sign.available_glosses(config.SIGN_CLIP_DIR, recogniser.vocabulary)
+    return [tok.__dict__ for tok in text_to_sign.translate(text, vocab)]
+
+
+def _sentence(glosses: list[str], context: str) -> tuple[str, str]:
+    """Glosses -> (English sentence, source). Falls back to the glosses read as words."""
+    if config.XAI_API_KEY:
+        try:
+            text = sign_to_text.compose(glosses, context).strip()
+            if text:
+                return text, "grok"
+        except Exception:  # noqa: BLE001 - a live call must never go silent
+            pass
+    words = " ".join(g.replace("-", " ").lower() for g in glosses).strip()
+    return (words[:1].upper() + words[1:] + "." if words else ""), "fallback"
+
+
 @app.post("/api/compose")
-def compose(g: Glosses) -> dict[str, str]:
-    """Queue glosses for the Mazed agent. Mazed translates them and speaks the sentence."""
-    line = " ".join(g.glosses)
-    relay.from_signer(line)
-    return {"text": line, "translator": "mazed"}
+async def compose(g: Glosses) -> dict[str, str]:
+    """Preview: glosses -> English sentence. Does not touch the call."""
+    text, source = await run_in_threadpool(_sentence, g.glosses, g.context or relay.transcript())
+    return {"text": text, "source": source}
 
 
 @app.post("/api/text-to-sign")
-def to_sign(t: Text) -> dict[str, Any]:
-    """Local preview only. On a call, Mazed translates and pushes signs through the relay."""
-    vocab = text_to_sign.available_glosses(config.SIGN_CLIP_DIR, recogniser.vocabulary)
-    tokens = text_to_sign.word_by_word(t.text, vocab)
-    return {"tokens": [tok.__dict__ for tok in tokens]}
+async def to_sign(t: Text) -> dict[str, Any]:
+    """Preview: English -> sign tokens. Does not touch the call."""
+    return {"tokens": await run_in_threadpool(_sign_tokens, t.text)}
 
 
-# --- relay: the bridge between the call (Mazed agent via MCP) and the signer's UI -------
+# --- relay: the call agent <-> the signer's screen (docs/API.md) ---------------------------
 
 
 @app.post("/api/relay/to-signer")
-def relay_to_signer(t: Text) -> dict[str, Any]:
-    """Mazed already translated the caller's words into glosses. Show those signs."""
-    vocab = text_to_sign.available_glosses(config.SIGN_CLIP_DIR, recogniser.vocabulary)
-    tokens = [tok.__dict__ for tok in text_to_sign.word_by_word(t.text, vocab)]
-    relay.to_signer(t.text, {"tokens": tokens})
+async def relay_to_signer(t: Text) -> dict[str, Any]:
+    """The caller said `text` (plain English). Grok turns it into signs for the signer's screen."""
+    text = t.text.strip()
+    if not text:
+        raise HTTPException(400, "text is empty")
+    tokens = await run_in_threadpool(_sign_tokens, text)
+    relay.to_signer(text, tokens)
     return {"tokens": tokens}
 
 
-@app.post("/api/relay/awaiting-translation")
-def relay_awaiting(t: Text) -> dict[str, bool]:
-    """Spoken text from the demo screen, waiting for Mazed to translate it into signs."""
-    relay.await_translation(t.text)
-    return {"ok": True}
-
-
-@app.get("/api/relay/awaiting-translation")
-def relay_awaiting_drain() -> dict[str, list[str]]:
-    return {"lines": relay.drain_to_translate()}
-
-
-@app.post("/api/relay/translation")
-def relay_translation(t: Text) -> dict[str, bool]:
-    """The sentence Mazed spoke after translating the signer's glosses."""
-    relay.note_translation(t.text)
-    return {"ok": True}
-
-
 @app.post("/api/relay/from-signer")
-def relay_from_signer(t: Text) -> dict[str, bool]:
-    """The web UI composed a sentence from the signer: queue it for the call agent to speak."""
-    relay.from_signer(t.text)
-    return {"ok": True}
+async def relay_from_signer(s: SignerLine) -> dict[str, Any]:
+    """The signer finished signing. Grok turns the glosses into the sentence the call agent speaks.
+
+    Send `glosses` (normal path) or `text` (an already-written English sentence, queued as is).
+    """
+    glosses = [g.strip().upper() for g in s.glosses if g.strip()]
+    if s.text and s.text.strip():
+        text, source = s.text.strip(), "text"
+    elif glosses:
+        text, source = await run_in_threadpool(_sentence, glosses, relay.transcript())
+    else:
+        raise HTTPException(400, "send glosses or text")
+    relay.from_signer(text, glosses, source)
+    return {"text": text, "glosses": glosses, "source": source}
 
 
 @app.get("/api/relay/from-signer")
-def relay_drain() -> dict[str, Any]:
-    return {"messages": [relay.as_dict(m) for m in relay.drain_outbox()]}
+async def relay_drain(wait: float = Query(0, ge=0, le=25)) -> dict[str, Any]:
+    """Signer sentences not yet spoken, oldest first. Each is returned once.
+
+    `wait` > 0 long-polls: the call returns as soon as a sentence is ready, or empty after `wait` s.
+    """
+    msgs = await relay.wait_outbox(wait) if wait else relay.drain_outbox()
+    return {"messages": [relay.as_dict(m) for m in msgs]}
+
+
+@app.post("/api/relay/reset")
+def relay_reset() -> dict[str, bool]:
+    """Clear the conversation between demo runs."""
+    relay.reset()
+    return {"ok": True}
 
 
 @app.get("/api/relay/transcript")

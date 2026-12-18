@@ -30,4 +30,3 @@ button { background: #2563eb; color: white; border: 0; border-radius: 6px; paddi
 .log li { padding: 4px 0; border-bottom: 1px solid #1f2937; }
 .log li.from_signer b { color: #4ade80; }
 .log li.to_signer b { color: #60a5fa; }
-.log li.translation b { color: #fbbf24; }

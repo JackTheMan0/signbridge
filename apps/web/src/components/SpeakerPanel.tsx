@@ -1,7 +1,7 @@
-// Speech -> Sign. Mazed translates the line into glosses and pushes them back over the relay.
-// The mic is only a stand-in for the caller until the Mazed call is connected.
+// Speech -> Sign. Caller lines arrive on the relay with Grok's sign tokens attached.
+// The mic and text box stand in for the caller when the LiveKit call isn't connected.
 import { useEffect, useRef, useState } from "react";
-import { sendForTranslation, subscribeRelay, type RelayMessage, type SignToken } from "../lib/api";
+import { resetRelay, sendCallerText, subscribeRelay, type RelayMessage, type SignToken } from "../lib/api";
 import { SignPlayer } from "./SignPlayer";
 
 type SR = { start(): void; stop(): void; lang: string; interimResults: boolean; onresult: (e: any) => void; onend: () => void };
@@ -14,7 +14,7 @@ export function SpeakerPanel() {
   const rec = useRef<SR | null>(null);
   const [log, setLog] = useState<RelayMessage[]>([]);
 
-  // Caller lines from the Mazed call agent arrive here already translated to sign tokens.
+  // Caller lines from the call agent (or the box below) arrive here already translated to signs.
   useEffect(
     () =>
       subscribeRelay((m) => {
@@ -32,13 +32,18 @@ export function SpeakerPanel() {
     setText(t);
     setTokens([]);
     setWaiting(true);
-    await sendForTranslation(t);
+    try {
+      await sendCallerText(t);
+    } catch (e) {
+      setWaiting(false);
+      alert(`Couldn't translate: ${e}`);
+    }
   };
 
   const toggleMic = () => {
     if (listening) return rec.current?.stop();
     const Ctor = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!Ctor) return alert("Browser speech recognition unavailable: type instead, or use the Mazed agent.");
+    if (!Ctor) return alert("Browser speech recognition unavailable: type instead.");
     const r: SR = new Ctor();
     r.lang = "en-US";
     r.interimResults = false;
@@ -53,7 +58,7 @@ export function SpeakerPanel() {
     <section className="panel">
       <h2>Speech → Signer</h2>
       <SignPlayer tokens={tokens} />
-      {waiting && <p className="status">Waiting for Mazed to translate…</p>}
+      {waiting && <p className="status">Translating…</p>}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -63,11 +68,21 @@ export function SpeakerPanel() {
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Say or type something…" />
         <button type="button" onClick={toggleMic}>{listening ? "Stop" : "🎤 Speak"}</button>
         <button type="submit">Sign it</button>
+        <button
+          type="button"
+          onClick={() => {
+            resetRelay();
+            setLog([]);
+            setTokens([]);
+          }}
+        >
+          Reset
+        </button>
       </form>
       <ul className="log">
         {log.map((m) => (
           <li key={m.ts} className={m.direction}>
-            <b>{m.direction === "to_signer" ? "Caller" : m.direction === "translation" ? "Mazed" : "Signer"}:</b> {m.text}
+            <b>{m.direction === "to_signer" ? "Caller" : "Signer"}:</b> {m.text}
           </li>
         ))}
       </ul>

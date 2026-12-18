@@ -1,15 +1,13 @@
-"""MCP server that lets a Mazed call agent translate for SignBridge.
+"""MCP server: the fallback call path (docs/WORKFLOW.md) for a Mazed Canvas agent or any MCP client.
 
-Mazed is the interpreter. Its own model turns caller speech into sign glosses and
-signer glosses into a spoken sentence. This server only carries those results:
+The main path is Percept-1 on LiveKit (apps/call/), which calls the HTTP API directly.
+Either way Grok does the translating; the call agent only listens and speaks:
 
-  take_lines_to_sign()         -> spoken lines from the demo screen, not yet translated
-  show_in_sign_language(glosses) -> glosses Mazed already translated; the signer sees them
-  get_messages_from_signer()   -> glosses the signer produced; Mazed translates and speaks them
-  note_translation(sentence)   -> the sentence Mazed just spoke, shown on the signer's screen
+  show_in_sign_language(text)  -> pass the caller's words verbatim; the signer sees them as signs
+  get_messages_from_signer()   -> English sentences the signer meant; say each one aloud, verbatim
   conversation_so_far()        -> transcript, for context
 
-Run:   uv run python -m signbridge.mcp_server            (serves http://0.0.0.0:8001/mcp)
+Run:    uv run python -m signbridge.mcp_server            (serves http://0.0.0.0:8001/mcp)
 Expose: cloudflared tunnel --url http://localhost:8001   (Mazed needs a public https URL)
 Needs the main API running on SIGNBRIDGE_API (default http://localhost:8000).
 """
@@ -27,58 +25,30 @@ API = os.getenv("SIGNBRIDGE_API", "http://localhost:8000")
 mcp = MCPServer(
     "signbridge",
     instructions=(
-        "You are the sign-language interpreter on this call. You do the translation. "
-        "When the caller speaks, translate their words into sign-language glosses "
-        "(CAPS, space-separated, topic-comment order, no articles) and call "
-        "show_in_sign_language with those glosses only, not the original sentence. "
-        "Also poll take_lines_to_sign and translate each returned line the same way. "
-        "Poll get_messages_from_signer: each line is glosses the Deaf signer produced. "
-        "Translate each line into one natural spoken sentence in the first person, say "
-        "that sentence aloud, then call note_translation with the exact sentence you spoke."
+        "You are the voice of a Deaf signer on this call. SignBridge does all translation. "
+        "Whenever the caller speaks, call show_in_sign_language with their exact words. "
+        "Do not translate or paraphrase them. Call get_messages_from_signer often. Say each "
+        "returned sentence aloud, word for word, in the first person, in English. Do not add "
+        "anything of your own."
     ),
 )
 
 
 @mcp.tool()
-def take_lines_to_sign() -> list[str]:
-    """Spoken lines from the signer's screen that you have not translated yet.
-
-    Translate each line into sign glosses and call show_in_sign_language with them.
-    """
-    r = httpx.get(f"{API}/api/relay/awaiting-translation", timeout=10)
+def show_in_sign_language(text: str) -> str:
+    """Show the caller's words to the Deaf signer as signs. Pass exactly what the caller said."""
+    r = httpx.post(f"{API}/api/relay/to-signer", json={"text": text}, timeout=30)
     r.raise_for_status()
-    return r.json()["lines"]
-
-
-@mcp.tool()
-def show_in_sign_language(glosses: str) -> str:
-    """Show signs the signer should see. `glosses` is your translation, already in gloss form.
-
-    Example: "HELLO ME NAME ANNA". Do not pass the caller's original sentence.
-    """
-    r = httpx.post(f"{API}/api/relay/to-signer", json={"text": glosses}, timeout=30)
-    r.raise_for_status()
-    shown = " ".join(t["gloss"] for t in r.json().get("tokens", []))
-    return f"Shown to signer as: {shown or glosses}"
+    glosses = " ".join(t["gloss"] for t in r.json().get("tokens", []))
+    return f"Shown to the signer as: {glosses or text}"
 
 
 @mcp.tool()
 def get_messages_from_signer() -> list[str]:
-    """Glosses the signer has produced since the last call.
-
-    Translate each line into one natural spoken sentence, say it aloud, then call note_translation.
-    """
-    r = httpx.get(f"{API}/api/relay/from-signer", timeout=10)
+    """Sentences the signer has signed since the last call. Say each one aloud, verbatim."""
+    r = httpx.get(f"{API}/api/relay/from-signer", params={"wait": 2}, timeout=10)
     r.raise_for_status()
     return [m["text"] for m in r.json()["messages"]]
-
-
-@mcp.tool()
-def note_translation(sentence: str) -> str:
-    """Record the spoken sentence you just said for the signer, so their screen can show it."""
-    r = httpx.post(f"{API}/api/relay/translation", json={"text": sentence}, timeout=10)
-    r.raise_for_status()
-    return "Shown to the signer."
 
 
 @mcp.tool()

@@ -13,6 +13,7 @@ Signer ◀──signs── sign player ◀──SSE── Grok (text→gloss) �
 ```
 
 - [`docs/WORKFLOW.md`](docs/WORKFLOW.md): the demo path, Percept-1 on LiveKit plus SignBridge
+- [`docs/API.md`](docs/API.md): the HTTP contract, including the two calls the LiveKit agent makes
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): how it fits together and why
 - [`docs/TEAM_PLAN.md`](docs/TEAM_PLAN.md): who builds what, the timeline and the demo script
 - [`docs/RESEARCH.md`](docs/RESEARCH.md): xAI and Mazed API facts, sign-language resources, ASL vs ÖGS
@@ -26,7 +27,7 @@ You need Python 3.11+ with [uv](https://docs.astral.sh/uv/), Node 20+, and Chrom
 cd apps/server
 cp .env.example .env            # add XAI_API_KEY
 uv sync
-uv run uvicorn signbridge.main:app --reload --port 8000
+uv run uvicorn signbridge.main:app --reload --timeout-graceful-shutdown 2 --port 8000
 ```
 
 ```bash
