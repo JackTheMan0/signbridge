@@ -23,9 +23,11 @@ The scenario is ordering at a café. Edit this list once the team has decided.
 | WAIT | ☐ | ☑ | |
 | GOOD | ☐ | ☑ | |
 | BYE | ☐ | ☑ | |
-| SICK | ☐ | ☐ | doctor scene: teach on the demo laptop (MIT model also knows it) |
-| HEAD | ☐ | ☐ | doctor scene: teach on the demo laptop (MIT model also knows it) |
-| HOT | ☐ | ☐ | doctor scene: teach on the demo laptop (MIT model also knows it) |
+| HEAD | ☐ | ☐ | pharmacy scene: teach on the demo laptop |
+| PAIN | ☐ | ☐ | pharmacy scene: teach on the demo laptop |
+| CAN | ☐ | ☐ | pharmacy scene: teach on the demo laptop |
+| TAKE | ☐ | ☐ | pharmacy scene: teach on the demo laptop |
+| ASPIRIN | ☐ | ☐ | pharmacy scene: teach on the demo laptop |
 | HAVE | ☐ | ☑ | pharmacy scene: pharmacist line (public-domain clip) |
 | FEVER | ☐ | ☑ | pharmacy scene: pharmacist line (public-domain clip) |
 | FOR | ☐ | ☑ | pharmacy scene: pharmacist line (public-domain clip) |
