@@ -49,6 +49,7 @@ def health() -> dict[str, Any]:
         "ok": True,
         "sign_language": config.SIGN_LANGUAGE,
         "vocabulary": recogniser.vocabulary,
+        "translator": "mazed",
         "grok": bool(config.XAI_API_KEY),
     }
 
@@ -79,13 +80,17 @@ def recognise(c: Clip) -> dict[str, Any]:
 
 @app.post("/api/compose")
 def compose(g: Glosses) -> dict[str, str]:
-    return {"text": sign_to_text.compose(g.glosses, g.context or relay.transcript())}
+    """Queue glosses for the Mazed agent. Mazed translates them and speaks the sentence."""
+    line = " ".join(g.glosses)
+    relay.from_signer(line)
+    return {"text": line, "translator": "mazed"}
 
 
 @app.post("/api/text-to-sign")
 def to_sign(t: Text) -> dict[str, Any]:
+    """Local preview only. On a call, Mazed translates and pushes signs through the relay."""
     vocab = text_to_sign.available_glosses(config.SIGN_CLIP_DIR, recogniser.vocabulary)
-    tokens = text_to_sign.translate(t.text, vocab)
+    tokens = text_to_sign.word_by_word(t.text, vocab)
     return {"tokens": [tok.__dict__ for tok in tokens]}
 
 
@@ -94,11 +99,30 @@ def to_sign(t: Text) -> dict[str, Any]:
 
 @app.post("/api/relay/to-signer")
 def relay_to_signer(t: Text) -> dict[str, Any]:
-    """Caller said something: translate to signs and push to the signer's screen."""
+    """Mazed already translated the caller's words into glosses. Show those signs."""
     vocab = text_to_sign.available_glosses(config.SIGN_CLIP_DIR, recogniser.vocabulary)
-    tokens = [tok.__dict__ for tok in text_to_sign.translate(t.text, vocab)]
+    tokens = [tok.__dict__ for tok in text_to_sign.word_by_word(t.text, vocab)]
     relay.to_signer(t.text, {"tokens": tokens})
     return {"tokens": tokens}
+
+
+@app.post("/api/relay/awaiting-translation")
+def relay_awaiting(t: Text) -> dict[str, bool]:
+    """Spoken text from the demo screen, waiting for Mazed to translate it into signs."""
+    relay.await_translation(t.text)
+    return {"ok": True}
+
+
+@app.get("/api/relay/awaiting-translation")
+def relay_awaiting_drain() -> dict[str, list[str]]:
+    return {"lines": relay.drain_to_translate()}
+
+
+@app.post("/api/relay/translation")
+def relay_translation(t: Text) -> dict[str, bool]:
+    """The sentence Mazed spoke after translating the signer's glosses."""
+    relay.note_translation(t.text)
+    return {"ok": True}
 
 
 @app.post("/api/relay/from-signer")

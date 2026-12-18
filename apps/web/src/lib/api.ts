@@ -34,19 +34,17 @@ export const addTemplate = (gloss: string, frames: Frame[]) =>
 export const getVocabulary = async () =>
   ((await (await fetch("/api/sign/vocabulary")).json()) as { glosses: string[] }).glosses;
 
-/** Gloss stream (e.g. ["ME", "COFFEE", "WANT"]) -> fluent sentence via Grok. */
-export const composeSentence = (glosses: string[], context = "") =>
-  post<{ text: string }>("/api/compose", { glosses, context });
+/** Hand glosses to Mazed. Mazed translates them into the sentence it speaks on the call. */
+export const sendGlosses = (glosses: string[]) =>
+  post<{ ok: boolean }>("/api/relay/from-signer", { text: glosses.join(" ") });
 
-/** Spoken/typed sentence -> sign tokens via Grok, constrained to our vocabulary. */
-export const textToSign = (text: string) => post<{ tokens: SignToken[] }>("/api/text-to-sign", { text });
-
-/** Send the signer's composed sentence to the call (the Mazed agent picks it up via MCP). */
-export const sendToCall = (text: string) => post<{ ok: boolean }>("/api/relay/from-signer", { text });
+/** Hand a spoken line to Mazed. Mazed translates it into signs and pushes them back. */
+export const sendForTranslation = (text: string) =>
+  post<{ ok: boolean }>("/api/relay/awaiting-translation", { text });
 
 export interface RelayMessage {
   text: string;
-  direction: "to_signer" | "from_signer";
+  direction: "to_signer" | "from_signer" | "translation";
   ts: number;
   payload: { tokens?: SignToken[] };
 }

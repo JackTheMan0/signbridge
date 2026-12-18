@@ -29,6 +29,7 @@ class Relay:
     def __init__(self) -> None:
         self.history: list[Message] = []
         self._outbox: list[Message] = []  # from signer, waiting for the call agent
+        self._to_translate: list[str] = []  # spoken lines waiting for Mazed to turn into signs
         self._subscribers: set[asyncio.Queue[Message]] = set()
 
     # call -> signer
@@ -60,8 +61,24 @@ class Relay:
         out, self._outbox = self._outbox, []
         return out
 
+    def await_translation(self, text: str) -> None:
+        """A spoken line from the demo UI. Mazed translates it into signs."""
+        self._to_translate.append(text)
+
+    def drain_to_translate(self) -> list[str]:
+        out, self._to_translate = self._to_translate, []
+        return out
+
+    def note_translation(self, text: str) -> Message:
+        """The sentence Mazed spoke for the signer, after translating their glosses."""
+        msg = Message(text, "translation")
+        self.history.append(msg)
+        for q in list(self._subscribers):
+            q.put_nowait(msg)
+        return msg
+
     def transcript(self, last: int = 20) -> str:
-        who = {"to_signer": "Caller", "from_signer": "Signer"}
+        who = {"to_signer": "Caller", "from_signer": "Signer", "translation": "Mazed"}
         return "\n".join(f"{who[m.direction]}: {m.text}" for m in self.history[-last:])
 
     @staticmethod

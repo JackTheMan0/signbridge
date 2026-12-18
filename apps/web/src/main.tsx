@@ -9,7 +9,7 @@ function App() {
     <main>
       <header>
         <h1>SignBridge</h1>
-        <p>Sign language ⇄ speech, live. Powered by Grok + Mazed.</p>
+        <p>Sign language ⇄ speech, live. Mazed translates. Grok watches the signs.</p>
       </header>
       <div className="grid">
         <SignerPanel />

@@ -1,8 +1,7 @@
-// Speech -> Sign. Captures the hearing person's speech, turns it into sign tokens via Grok,
-// and plays them. Browser speech recognition keeps the MVP dependency-free; the Mazed
-// call agent replaces it once wired in (it already transcribes the caller).
+// Speech -> Sign. Mazed translates the line into glosses and pushes them back over the relay.
+// The mic is only a stand-in for the caller until the Mazed call is connected.
 import { useEffect, useRef, useState } from "react";
-import { subscribeRelay, textToSign, type RelayMessage, type SignToken } from "../lib/api";
+import { sendForTranslation, subscribeRelay, type RelayMessage, type SignToken } from "../lib/api";
 import { SignPlayer } from "./SignPlayer";
 
 type SR = { start(): void; stop(): void; lang: string; interimResults: boolean; onresult: (e: any) => void; onend: () => void };
@@ -11,6 +10,7 @@ export function SpeakerPanel() {
   const [text, setText] = useState("");
   const [tokens, setTokens] = useState<SignToken[]>([]);
   const [listening, setListening] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const rec = useRef<SR | null>(null);
   const [log, setLog] = useState<RelayMessage[]>([]);
 
@@ -19,7 +19,10 @@ export function SpeakerPanel() {
     () =>
       subscribeRelay((m) => {
         setLog((l) => [...l.slice(-20), m]);
-        if (m.direction === "to_signer" && m.payload.tokens) setTokens(m.payload.tokens);
+        if (m.direction === "to_signer" && m.payload.tokens) {
+          setTokens(m.payload.tokens);
+          setWaiting(false);
+        }
       }),
     [],
   );
@@ -27,7 +30,9 @@ export function SpeakerPanel() {
   const translate = async (t: string) => {
     if (!t.trim()) return;
     setText(t);
-    setTokens((await textToSign(t)).tokens);
+    setTokens([]);
+    setWaiting(true);
+    await sendForTranslation(t);
   };
 
   const toggleMic = () => {
@@ -48,6 +53,7 @@ export function SpeakerPanel() {
     <section className="panel">
       <h2>Speech → Signer</h2>
       <SignPlayer tokens={tokens} />
+      {waiting && <p className="status">Waiting for Mazed to translate…</p>}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -61,7 +67,7 @@ export function SpeakerPanel() {
       <ul className="log">
         {log.map((m) => (
           <li key={m.ts} className={m.direction}>
-            <b>{m.direction === "to_signer" ? "Caller" : "Signer"}:</b> {m.text}
+            <b>{m.direction === "to_signer" ? "Caller" : m.direction === "translation" ? "Mazed" : "Signer"}:</b> {m.text}
           </li>
         ))}
       </ul>

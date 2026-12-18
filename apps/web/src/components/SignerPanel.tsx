@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LandmarkTracker, type Frame } from "../lib/landmarks";
 import { SignSegmenter } from "../lib/segmenter";
-import { addTemplate, composeSentence, recogniseSign, sendToCall, snapshot, speak } from "../lib/api";
+import { addTemplate, recogniseSign, sendGlosses, snapshot, speak, subscribeRelay } from "../lib/api";
 
 const SENTENCE_PAUSE_MS = 1800; // no new sign for this long = sentence finished
 
@@ -23,6 +23,21 @@ export function SignerPanel() {
   const glossBuf = useRef<string[]>([]);
   const flushTimer = useRef<number | undefined>(undefined);
 
+  useEffect(
+    () =>
+      subscribeRelay((m) => {
+        if (m.direction !== "translation") return;
+        setSentence(m.text);
+        setStatus("Mazed translated");
+        if (speakLocallyRef.current) {
+          speak(m.text)
+            .then((url) => new Audio(url).play())
+            .catch(() => setStatus("Mazed translated. Local voice needs an xAI key."));
+        }
+      }),
+    [],
+  );
+
   useEffect(() => {
     let stop = false;
     const tracker = new LandmarkTracker();
@@ -31,11 +46,10 @@ export function SignerPanel() {
       const words = glossBuf.current;
       glossBuf.current = [];
       if (!words.length) return;
-      const { text } = await composeSentence(words);
-      setSentence(text);
-      // Mazed agent speaks it on the call (via MCP). Local TTS is for demoing in the same room.
-      await sendToCall(text);
-      if (speakLocallyRef.current) new Audio(await speak(text)).play();
+      // Mazed translates the glosses and speaks the sentence on the call.
+      setSentence("");
+      setStatus("Sent to Mazed for translation…");
+      await sendGlosses(words);
     };
 
     const segmenter = new SignSegmenter(async (frames: Frame[]) => {
@@ -101,8 +115,8 @@ export function SignerPanel() {
         <input value={recordLabel} onChange={(e) => setRecordLabel(e.target.value)} placeholder="e.g. HELLO (empty = recognise)" />
       </label>
       <label className="record">
-        <input type="checkbox" checked={speakLocally} onChange={(e) => setSpeakLocally(e.target.checked)} /> Also speak
-        here (Grok TTS)
+        <input type="checkbox" checked={speakLocally} onChange={(e) => setSpeakLocally(e.target.checked)} /> Also play
+        Mazed's sentence here
       </label>
     </section>
   );
