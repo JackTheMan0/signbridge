@@ -297,3 +297,24 @@ button.quiet.labelled { height: 44px; display: inline-flex; align-items: center;
 .call.controls-open .teach { margin-top: 12px; padding: 14px 18px 16px; background: #fff; border-radius: 20px; box-shadow: var(--shadow); }
 .call.controls-open .teach summary { font-size: 17px; }
 .call.controls-open .teach .field input { font-size: 18px; width: 16rem; }
+
+/* --- Caller standby: while nobody is speaking, the caller's column collapses and the signer's
+   camera takes the width. It eases back the moment the caller's signs appear, or when Teach & type
+   opens (the caller's text box lives in that column). --- */
+.caller-tile.standby .sign-player { display: none; }
+.caller-tile:not(.standby) .sign-player { animation: caller-in 0.25s ease-out; }
+@keyframes caller-in { from { opacity: 0; transform: translateY(4px); } }
+.call { transition: grid-template-columns 0.35s ease; }
+@media (min-width: 901px) {
+  .call:not(.controls-open):has(.caller-tile.standby) { grid-template-columns: minmax(0, calc(var(--cam-h-idle) * var(--cam-ratio, 1.3333))) 120px 0px; justify-content: center; }
+  .call:not(.controls-open):has(.caller-tile.standby) .caller-side { visibility: hidden; overflow: hidden; }
+  .call:not(.controls-open):has(.caller-tile.standby) .camera { --cam-h: var(--cam-h-idle); }
+}
+@media (prefers-reduced-motion: reduce) { .call, .camera, .caller-tile .sign-player { transition: none; animation: none; } }
+
+/* The camera box takes the webcam's own shape (--cam-ratio, set from the video in SignerPanel), so
+   the picture is never cropped. Its height budget (--cam-h) sets the width, capped by the column. */
+:root { --cam-h-idle: min(62vh, calc(100dvh - 340px)); } /* leaves room for header, caption and conversation */
+.camera { --cam-h: min(50vh, calc(100dvh - 340px)); width: min(100%, calc(var(--cam-h) * var(--cam-ratio, 1.3333))); margin-inline: auto; transition: width 0.35s ease; }
+.camera .stage { width: 100%; aspect-ratio: var(--cam-ratio, 4 / 3); max-height: none; }
+@media (max-width: 900px) { .camera { width: 100%; } }

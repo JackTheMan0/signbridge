@@ -1,9 +1,12 @@
 // Speech -> Sign. The caller's tile: their words as sign clips, and a box to stand in for them.
 // Caller lines arrive on the relay with sign tokens attached (see lib/useRelay.ts).
 // The mic and text box stand in for the caller when the LiveKit call isn't connected.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SignToken } from "../lib/api";
 import { SignPlayer, type Speaker } from "./SignPlayer";
+
+// After the last sign, keep the player up this long so the signer can read the caption.
+const HOLD_AFTER_MS = 4000;
 
 type SR = { start(): void; stop(): void; lang: string; interimResults: boolean; onresult: (e: any) => void; onend: () => void };
 
@@ -21,6 +24,18 @@ export function SpeakerPanel({ tokens, sentence, speaker, pending, error, onSend
   const [listening, setListening] = useState(false);
   const [micError, setMicError] = useState<string>();
   const rec = useRef<SR | null>(null);
+
+  // The player shows only while the caller's words are being signed. In between, the caller's
+  // column collapses and the signer's camera takes the room (see "Caller standby" in styles.css).
+  const [doneWith, setDoneWith] = useState<SignToken[]>();
+  const hold = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(hold.current), [tokens]);
+  const active = tokens.length > 0 && doneWith !== tokens;
+  const finished = () => {
+    window.clearTimeout(hold.current);
+    const these = tokens;
+    hold.current = window.setTimeout(() => setDoneWith(these), HOLD_AFTER_MS);
+  };
 
   const send = (t: string) => {
     if (!t.trim()) return;
@@ -44,8 +59,8 @@ export function SpeakerPanel({ tokens, sentence, speaker, pending, error, onSend
   };
 
   return (
-    <section className="tile caller-tile" aria-label="The caller, in signs">
-      <SignPlayer tokens={tokens} sentence={sentence} speaker={speaker} />
+    <section className={active ? "tile caller-tile" : "tile caller-tile standby"} aria-label="The caller, in signs">
+      <SignPlayer tokens={tokens} sentence={sentence} speaker={speaker} onFinished={finished} />
       <form
         className="composer"
         onSubmit={(e) => {

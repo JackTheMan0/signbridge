@@ -148,7 +148,18 @@ export function SignerPanel() {
     <section className="tile signer-tile" aria-label="The signer's camera">
       <div className={handsInView ? "camera hands" : "camera"}>
         <div className="stage">
-          <video ref={video} muted playsInline className="mirror" />
+          <video
+            ref={video}
+            muted
+            playsInline
+            className="mirror"
+            onLoadedMetadata={(e) => {
+              // Size the camera box to the webcam's real shape, so nothing is cropped (styles.css).
+              const v = e.currentTarget;
+              if (v.videoWidth && v.videoHeight)
+                document.documentElement.style.setProperty("--cam-ratio", String(v.videoWidth / v.videoHeight));
+            }}
+          />
           <canvas ref={canvas} className="overlay mirror" />
           <div className={teaching ? "name-tag teaching" : "name-tag"}>
             <span className="dot" aria-hidden="true" />

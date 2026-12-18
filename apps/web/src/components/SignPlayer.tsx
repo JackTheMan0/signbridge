@@ -60,9 +60,10 @@ interface Props {
   sentence?: string;
   /** Who is talking right now. Without it the badge says "Caller" while signs play. */
   speaker?: Speaker;
+  onFinished?: () => void; // called once each time a sentence has finished playing
 }
 
-export function SignPlayer({ tokens, sentence, speaker }: Props) {
+export function SignPlayer({ tokens, sentence, speaker, onFinished }: Props) {
   const [i, setI] = useState(0); // current token
   // Current letter while fingerspelling, tagged with its token so a letter index from the previous
   // token (or the previous run, on Replay) never paints for a frame before the effect resets it.
@@ -121,6 +122,11 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   const shownIdx = finished ? tokens.length - 1 : i;
   const shownClip = isClip(tokens[shownIdx]);
   const advanceFrom = (j: number) => setI((n) => (n === j ? n + 1 : n));
+  const onFinishedRef = useRef(onFinished);
+  onFinishedRef.current = onFinished;
+  useEffect(() => {
+    if (finished) onFinishedRef.current?.();
+  }, [finished, tokens]);
 
   // Slot s holds the first clip at or after the current token whose index has parity s:
   // the clip playing now in one slot, the next clip preloading in the other.
