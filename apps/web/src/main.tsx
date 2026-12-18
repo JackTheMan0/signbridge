@@ -18,7 +18,9 @@ function App() {
   return (
     <div className={`app ${view}`}>
       <header className="top">
-        <h1 className="wordmark">SignBridge</h1>
+        <h1 className="wordmark">
+          Sign<span>Bridge</span>
+        </h1>
         <p className="lede">A Deaf signer and a hearing caller order coffee, each in their own language.</p>
         <nav className="views" aria-label="View">
           <button type="button" aria-pressed={view === "live"} onClick={() => setView("live")}>
