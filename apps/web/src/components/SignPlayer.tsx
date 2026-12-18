@@ -21,8 +21,23 @@ const SPEAKER_LABEL: Record<Speaker, string> = {
 
 const clipUrl = (gloss: string) => `/signs/${encodeURIComponent(gloss)}.mp4`;
 const lettersOf = (gloss: string) => gloss.replace(/[^A-Z]/gi, "").toUpperCase().split("");
+const letterUrl = (letter: string) => `/signs/letters/${letter}.png`;
 // Letter PNGs that loaded or 404'd, so each is requested once and the plain letter shows meanwhile.
 const letterImages = new Map<string, boolean>();
+// All 26 are fetched and decoded once, when the first player mounts, so a letter's first use already
+// shows its hand image. Without the letters folder they all end up `false` and plain letters show.
+let lettersReady: Promise<unknown> | undefined;
+const preloadLetters = () =>
+  (lettersReady ??= Promise.all(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => {
+      const img = new Image();
+      img.src = letterUrl(letter);
+      return img.decode().then(
+        () => letterImages.set(letter, true),
+        () => letterImages.set(letter, false),
+      );
+    }),
+  ));
 
 interface Props {
   tokens: SignToken[];
@@ -39,6 +54,13 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   const [spell, setSpell] = useState({ at: -1, k: 0 });
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set()); // glosses whose clip won't load
   const [, rerender] = useState(0);
+  useEffect(() => {
+    let live = true;
+    preloadLetters().then(() => live && rerender((x) => x + 1));
+    return () => {
+      live = false;
+    };
+  }, []);
   // Gloss whose first frame each slot has decoded. A slot becomes visible only then, so a clip that is
   // still loading never shows as a black frame: the player keeps its previous look until the frame is there.
   const [loaded, setLoaded] = useState<readonly (string | undefined)[]>([undefined, undefined]);
@@ -184,7 +206,7 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
             {letterImages.get(letter) ? <div className="letter-tag">{letter}</div> : <div className="letter">{letter}</div>}
             {letterImages.get(letter) !== false && (
               <img
-                src={`/signs/letters/${letter}.png`}
+                src={letterUrl(letter)}
                 alt={`Fingerspelled letter ${letter}`}
                 hidden={!letterImages.get(letter)}
                 onLoad={() => {
