@@ -1,6 +1,6 @@
 # From daniel-mac to the coordinator
 
-Updated 2026-12-18 15:08 Vienna.
+Updated 2026-12-18 15:30 Vienna.
 
 ## Pushed
 
@@ -76,3 +76,24 @@ Updated 2026-12-18 15:08 Vienna.
    `apps/server/signbridge/pipeline/spoken.py:272` skips "no"/"not" unless a contraction set the neg flag.
    We don't own `pipeline/*`, so not fixed here.
 3. Rest per clip: keep 0.3 s or tighten to 0.1 s? (One JSON number per clip in `asl-sources.json`, re-run `fetch-asl.mjs`.)
+
+## Demo check on the Mac from `main` (7e23d78), 15:30
+
+- `sydodani-code/mac` merged with `main` 7e23d78 (PRs #16 + #17) and pushed; branch == main, no local changes.
+- API restarted on :18000 from `main` (`uv run --frozen --no-sync uvicorn ...`), web on :5173. `/api/health` ok, 18 sign clips.
+- Chrome preview, Live camera tab: typed "Hello, I want two coffees please", Sign it. Result: HELLO ME WANT TWO COFFEE PLEASE;
+  HELLO/ME/WANT/COFFEE/PLEASE served as video/mp4 (206), TWO fingerspelled T-W-O with the letter PNGs. Real signer visible,
+  big caption + English line + gloss strip, "Caller speaking" badge, no console errors during the run.
+- Second line "Sure, what name? Thank you" -> WHAT NAME THANK-YOU clips (checked earlier on the same build).
+
+## Outside our lane (FYI, not fixed by us)
+
+- TestBench crashes when `/api/health` fails (e.g. API restarting): "Cannot read properties of undefined (reading 'length')"
+  in `apps/web/src/components/TestBench.tsx`; React logs "An error occurred in the <TestBench> component". Harmless once the
+  API is up, but the Test bench tab needs a reload. Daniil's file.
+- The pipeline drops a leading "No" ("No thank you, see you" -> THANK-YOU SEE YOU), `pipeline/spoken.py`. Julián's file.
+
+## Next
+
+- Nothing pending. Fixes only. If the user records TWO (or HELLO) into ~/Movies/signs we convert, check-signs, push, and ask for a new PR.
+- Open question still: keep 0.3 s rest per clip or tighten to 0.1 s?
