@@ -174,3 +174,64 @@ def test_cli_reports_empty_signs_dir(tmp_path, capsys):
     assert "No recorded templates" in out
     assert "HELLO  0" in out
     assert main([str(tmp_path / "missing")]) == 1
+
+
+def _brows(inner: float, outer: float, down: float) -> dict:
+    return {
+        "innerUp": inner,
+        "outerUpLeft": outer,
+        "outerUpRight": outer,
+        "downLeft": down,
+        "downRight": down,
+    }
+
+
+def test_question_brows_need_a_face_and_ignore_hand_features():
+    import copy
+
+    from signbridge.recognizer.face import question_brows
+    from .synthetic import rng
+
+    state = copy.deepcopy(rng.bit_generator.state)
+    try:
+        clip = make_clip("HELLO")
+    finally:
+        rng.bit_generator.state = state
+    assert question_brows(clip).marked is None
+    plain = sequence_features(clip)
+    with_brows = sequence_features([{**frame, "brows": _brows(1, 1, 0)} for frame in clip])
+    assert with_brows.shape == plain.shape == (len(clip), FEATURE_DIM)
+    assert np.allclose(with_brows, plain)
+
+
+def test_raised_or_furrowed_brows_mark_a_question():
+    from signbridge.recognizer.face import question_brows
+
+    raised = question_brows([{"brows": _brows(1, 1, 0)}])
+    assert raised.marked is True
+    assert raised.raised == 1
+    assert raised.furrowed == 0
+
+    furrowed = question_brows([{"brows": _brows(0, 0, 1)}])
+    assert furrowed.marked is True
+    assert furrowed.furrowed == 1
+
+    neutral = question_brows([{"brows": _brows(0.1, 0.1, 0.1)}])
+    assert neutral.marked is False
+
+
+def test_question_brows_use_the_median_and_skip_bad_frames():
+    from signbridge.recognizer.face import question_brows
+
+    # One spike must not outweigh two neutral frames.
+    spiked = question_brows(
+        [
+            {"brows": _brows(0.1, 0.1, 0)},
+            {"brows": _brows(1, 1, 0)},
+            {"brows": _brows(0.1, 0.1, 0)},
+            {"brows": None},
+            {"brows": {"innerUp": "nope"}},
+        ]
+    )
+    assert spiked.marked is False
+    assert spiked.raised is not None and abs(spiked.raised - 0.1) < 1e-9
