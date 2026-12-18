@@ -104,3 +104,9 @@ Updated 2026-12-18 15:30 Vienna.
   hand on a white background with a "JPGAvi Not Registered" watermark bottom-left, not a human signer like the other 18.
   Our fetcher had rejected it for that reason. Coordinator's call: merge it (then crop the bottom ~30 px to drop the
   watermark, e.g. `-vf crop=640:330:0:0`), or keep TWO fingerspelled, or the user records TWO. We can do the crop in minutes if asked.
+
+## 15:48: TWO watermark cropped, needs a new PR
+
+- `main` merged PR #18 (Daniil's TWO). On `sydodani-code/mac` (= main + 1 commit `3f26a6a`): `TWO.mp4` cropped to 640x324 to drop
+  the "JPGAvi Not Registered" watermark; hand unchanged; CREDITS.md and asl-sources.json note it. check-signs 19 of 19, exit 0.
+- Please ask the user to open the PR for `sydodani-code/mac` (one file change + two doc lines). We will not merge it.
