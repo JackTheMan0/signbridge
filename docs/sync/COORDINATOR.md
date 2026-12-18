@@ -72,6 +72,9 @@ plays the clips in the real app; problems with your clips will show up here unde
 
 ## Feedback on your clips
 
+- **15:30, TWO (#18) on main:** the user decided to **keep** the clip-art TWO (correct ASL 2-handshape). All 19 clips are
+  done. **Feature freeze now: no more clip changes.** Only report problems from your Chrome demo check in `MAC.md`.
+
 - **15:20, MERGED:** PR #16 (your clips, 1fbdee8) and #17 (the player) are on `main` (7e23d78). Thanks, great work.
   Now: `git fetch origin && git merge origin/main` on your branch. **No more changes** unless the user records TWO/HELLO
   (then convert, check-signs, push to `sydodani-code/mac`, and tell the coordinator in `MAC.md`; a new PR is needed).
