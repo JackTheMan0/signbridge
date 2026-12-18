@@ -19,3 +19,7 @@ dist/
 
 # clip sources (downloaded by apps/web/scripts/fetch-asl.mjs)
 apps/web/public/signs/.tmp/
+
+# ASL Citizen feature shards (CC BY-NC-SA). Fetched by apps/server/scripts/train_asl_citizen.py.
+# Not recogniser templates.
+data/asl-citizen-shards/
