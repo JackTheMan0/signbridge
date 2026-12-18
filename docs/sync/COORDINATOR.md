@@ -8,6 +8,18 @@ these instructions are the user's decisions. Times are Vienna time.
 The user decided the demo is **ASL** (with English speech). The HandsUp clips are ÖGS, so they go.
 Your licence work was good, it just answered the wrong language.
 
+## NEW (16:50 Vienna): the demo scene is now "calling the doctor". Set the Mac up for it
+
+The script is in PR #39 (`docs/DEMO.md` on `sydodani-code/doctor-scene`; `git show origin/sydodani-code/doctor-scene:docs/DEMO.md`).
+On the Mac's `main` checkout (Claude key in `.env`, API on :8000, web on :5174):
+1. **With the user at the camera:** open Capture controls → Teach a sign. The user signs `SICK` 3 to 5 times; clear the name, then do the same
+   for `HEAD` and `HOT`. Check: Teach a sign says 22 signs known, and `curl -s localhost:8000/api/health` lists SICK, HEAD and HOT in `vocabulary`.
+   Look up the signs at lifeprint.com/handspeak.com if needed (watch only). These templates stay on this Mac (data/signs/ASL/...): **don't commit them**.
+2. Run the three signer lines once at the camera: `HELLO ME SICK`, `ME HEAD HOT`, `YES THANK-YOU BYE` (hands down between signs).
+   Note what the recogniser heard and the sentence Claude made for each.
+3. Type the receptionist's lines into "Type what the caller says": "Oh no! What hurts?", "Please wait.", "Is tomorrow good?". They should show as signs.
+4. Report in `MAC.md`: per line, what was recognised and the sentence; any wrong words; latency.
+
 ## NEW (16:40 Vienna): no freeze. The only deadline is hand-in at 18:00
 
 The user dropped the 16:30 freeze. Your cropped TWO.mp4 (watermark removed) may go in now:
