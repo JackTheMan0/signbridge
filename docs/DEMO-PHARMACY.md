@@ -1,13 +1,12 @@
-# Demo: pharmacy call (replaces the café)
+# Demo: a Deaf person calls a pharmacy
 
-Decided by Julian at 16:50 on 18 Dec. The jury demo is now a Deaf person calling a pharmacy, not a
-café. Same app, same relay, no code changes. This file says what each person needs to do before
-judging.
+The 90-second jury demo. A Deaf person with a headache calls a pharmacy. The signer is at the
+SignBridge page; the pharmacist is on a LiveKit call with Mazed Percept-1. How to start everything
+is in [`DEMO.md`](DEMO.md).
 
-Every signer line below was checked against the no-key phrasebook (`compose_glosses` on `main` at
-`602ac27`). Every caller line was checked against the no-key English-to-sign path. With
-`XAI_API_KEY` set, Grok words the sentences more naturally; without it they still come out as
-shown.
+Every signer line below is the output of the no-key phrasebook on `main`, and every caller line the
+output of the no-key English-to-sign path. With `XAI_API_KEY` set, Grok words the sentences and can
+use the conversation so far.
 
 ## The conversation
 
@@ -32,39 +31,22 @@ Sign each line, then lower the hands and wait. Each line is one sentence. Two id
 Talking point for line 4: drug names are fingerspelled in real ASL too, so this is correct
 behaviour, not a gap.
 
-## New sign templates to record (2 takes each, like the café signs)
+## Signs and clips for this scene
 
-Already recorded and reused: `HELLO`, `ME`, `NO`, `YES`, `HOW-MUCH`, `THANK-YOU`, `BYE`.
+- **Recognised from the webcam:** `HELLO`, `ME`, `HEAD`, `PAIN`, `CAN`, `NO`, `TAKE`, `ASPIRIN`,
+  `YES`, `HOW-MUCH`, `THANK-YOU`, `BYE`, each recorded by the team on the day. `ASPIRIN` is a
+  consistent sign for a pill rather than a standard one.
+- **Shown as clips:** `HAVE`, `FEVER`, `FOR`, `NOW`, `TEN`, `IT`, `YOU`, `ME`, `READY` and the rest
+  of the 25 clips in [`apps/web/public/signs`](../apps/web/public/signs/CREDITS.md).
+- **Fingerspelled on purpose:** `IBUPROFEN` and `EURO`. Drug names are fingerspelled in real ASL
+  too.
 
-Record these five. Type the gloss exactly as written in the record field.
-
-| Gloss | Used in |
-|---|---|
-| `HEAD` | line 1 |
-| `PAIN` | line 1 (also in the 214-sign ASL model, but record it so the template wins) |
-| `CAN` | line 3 |
-| `TAKE` | line 3 |
-| `ASPIRIN` | line 3 (any consistent sign, for example PILL; it is a template) |
-
-Optional, only if time is left: `NEED`, `MEDICINE` (for the backup line `ME NEED MEDICINE`, which
-becomes *"I need a medicine, please."*).
-
-After recording, check `curl localhost:8000/api/health`: `vocabulary` must list the new glosses.
-
-## Daniel Sydo: clips for the pharmacist's lines
-
-Without a clip a word is fingerspelled. That works, but it is slow for common words. In order of
-value:
-
-1. `HAVE`, `FEVER` (line 2)
-2. `FOR`, `NOW` (lines 4 and 6)
-3. `TEN`, `EURO`, `IT` (line 6; fine to leave fingerspelled)
-
-Do **not** add a clip for `IBUPROFEN`. The fingerspelling is part of the demo.
+To add a sign on the demo laptop, open **Teach & type**, type the gloss, and sign it two or more
+times. Check `curl localhost:8000/api/health`: `vocabulary` must list it.
 
 ## Fallback injects (from a terminal)
 
-Same as the café runbook in [`DEMO.md`](DEMO.md), with the new lines:
+Paste these if the camera misses a line, so the call still hears the sentence:
 
 ```bash
 curl -X POST localhost:8000/api/relay/from-signer -H 'content-type: application/json' -d '{"glosses":["HELLO","ME","HEAD","PAIN"]}'
@@ -73,7 +55,7 @@ curl -X POST localhost:8000/api/relay/from-signer -H 'content-type: application/
 curl -X POST localhost:8000/api/relay/from-signer -H 'content-type: application/json' -d '{"glosses":["THANK-YOU","BYE"]}'
 ```
 
-If the call drops, open **Capture controls** and type the pharmacist's line.
+If the call drops, open **Teach & type** and type the pharmacist's line.
 
 ## Script (90 seconds)
 

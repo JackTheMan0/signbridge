@@ -14,8 +14,8 @@ flowchart LR
   end
 
   subgraph API["SignBridge API (apps/server)"]
-    TPL[Templates<br/>DTW, 25 recorded signs]
-    ASL[ASL model<br/>250 signs, TFLite]
+    TPL[Templates<br/>DTW, 24 recorded signs]
+    ASL[ASL model<br/>250 signs, off by default]
     VIS[Grok vision<br/>keyframes]
     COMP[Grok: glosses → sentence]
     T2S[Grok: English → glosses<br/>only signs we can show]
@@ -50,8 +50,8 @@ flowchart LR
 |---|---|---|---|
 | 1. Landmarks | browser, `lib/landmarks.ts` | MediaPipe HandLandmarker and PoseLandmarker in VIDEO mode | Runs at camera speed on a laptop. Only a few KB/s of coordinates leave the machine, never the video |
 | 2. Segment | browser, `lib/segmenter.ts` | A sign starts when a hand moves and ends after about 450 ms of stillness | Turns a continuous stream into one clip per sign |
-| 3. Recognise | server, `recognizer/dtw.py` | Hand shape relative to the wrist (scaled by palm size) and hand position relative to the shoulders, matched to recorded templates by DTW | Few-shot: 3 to 5 examples per sign, no training, CPU only |
-| 4. Fallbacks | server, `recognizer/kaggle_asl.py`, then `pipeline/sign_to_text.py` | A 250-sign ASL model when no template matches, then up to 4 keyframes to Grok vision | Grok takes images, not video, so we sample frames |
+| 3. Recognise | server, `recognizer/dtw.py` | Hand shape relative to the wrist (scaled by palm size) and hand position relative to the shoulders, matched to recorded templates by DTW | Few-shot: two or more examples per sign, no training, CPU only |
+| 4. Fallbacks | server, `recognizer/kaggle_asl.py`, then `pipeline/sign_to_text.py` | Up to 4 keyframes to Grok vision when no template matches. A 250-sign ASL model sits before it but is off by default (`ASL_MODEL=on`) | Grok takes images, not video, so we sample frames |
 | 5. Compose | server, `pipeline/sign_to_text.py` | When the signer rests for 1.8 s, Grok turns the glosses (`ME CAN NO TAKE ASPIRIN`) into a sentence (*"I can't take an aspirin."*), using the conversation so far | Sign languages have their own grammar, so word-for-word glosses sound broken. Without a key, a rule-based phrasebook (`pipeline/spoken.py`) writes the sentence |
 | 6. Speak | call agent, `apps/call` | The agent long-polls `GET /api/relay/from-signer?wait=20` and has Percept-1 say each sentence word for word, in the first person | Each sentence is handed out once, so the agent never repeats or invents one |
 
@@ -64,7 +64,7 @@ flowchart LR
 | 3. Translate | server, `pipeline/text_to_sign.py` | Grok rewrites the sentence in sign order, **limited to signs we can show**. Names and other unknown words are fingerspelled. The output is validated against the vocabulary, never trusted blindly |
 | 4. Show | browser, `SignPlayer.tsx` over SSE | Plays `public/signs/<GLOSS>.mp4` per token, fingerspells the rest with letter handshapes, and captions the caller's sentence |
 
-Without a call, the caller box under **Capture controls** (typed text or the browser's speech
+Without a call, the caller box under **Teach & type** (typed text or the browser's speech
 recognition) drives the same path.
 
 ## Grok, by job
@@ -98,12 +98,15 @@ same relay as MCP tools (`show_in_sign_language`, `get_messages_from_signer`,
 ## Known limits
 
 - **Isolated signs, small vocabulary.** Continuous sign language recognition is an open research
-  problem. We cover two scenarios, a pharmacy call and a café order, with 25 recorded signs (205
+  problem. We cover two scenarios, a pharmacy call and a café order, with 24 recorded signs (204
   webcam examples). Several signs have only two examples, so a different signer or lighting
   lowers accuracy.
-- **The 250-sign model is loose.** It accepts weak guesses, so casual hand movement can come out as
-  a sign. A trained 200-sign ASL Citizen model reaches 28% on held-out clips (chance is 0.5%); it is
-  measured but not used live.
+- **No large-vocabulary model live.** We measured the MIT 250-sign ASL model on our own 204 webcam
+  takes: it named 0 correctly and accepted a wrong sign for 185 of them, so it is off by default
+  (`apps/server/scripts/eval_asl_model.py`). A 200-sign model we trained on ASL Citizen reaches 28%
+  on held-out clips (chance is 0.5%); it is measured but not used live either.
+- **Resting hands are a recorded class.** `PAUSE` takes match a rest, which then counts as no sign
+  rather than the nearest real one.
 - **Facial grammar is not used yet.** The page detects raised eyebrows (the question cue), but the
   sentence writer does not use it.
 - **English only on the call.** Percept-1 speaks and understands English during its beta. Austrian
