@@ -64,35 +64,35 @@ def compose(glosses: Sequence[str], context: str = "") -> str:
     return grok.complete(COMPOSE_SYSTEM.format(lang=config.SIGN_LANGUAGE, spoken=config.SPOKEN_LANGUAGE), user)
 
 
-# Any mix of the café glosses becomes a spoken sentence when Grok is unavailable.
-# Sign order does not matter. A gloss outside the list is a name or a word we keep.
-_LEXICON = {
-    "HELLO", "THANK-YOU", "PLEASE", "YES", "NO", "ME", "YOU", "WANT",
-    "COFFEE", "TEA", "WATER", "ONE", "TWO", "THREE", "HOW-MUCH", "NAME",
-    "WHAT", "READY", "WAIT", "GOOD", "BYE",
+# Grammar signs work in any situation. Every other gloss is a word: COFFEE in a café,
+# HEAD or DOCTOR in a clinic. Hyphens become spaces (STOMACH-ACHE → stomach ache).
+_GRAMMAR = {
+    "HELLO", "THANK-YOU", "PLEASE", "YES", "NO", "BYE", "ME", "YOU",
+    "WANT", "NEED", "WHAT", "WHERE", "WHEN", "HOW", "HOW-MUCH", "NAME",
+    "READY", "WAIT", "GOOD", "HURT", "PAIN", "SICK",
 }
-_DRINKS = ("COFFEE", "TEA", "WATER")
-_DRINK_WORD = {"COFFEE": "coffee", "TEA": "tea", "WATER": "water"}
-_NUMBERS = ("ONE", "TWO", "THREE")
+_NUMBER = {
+    "ONE": "one", "TWO": "two", "THREE": "three", "FOUR": "four", "FIVE": "five",
+    "SIX": "six", "SEVEN": "seven", "EIGHT": "eight", "NINE": "nine", "TEN": "ten",
+}
 
 
 def compose_without_grok(glosses: Sequence[str]) -> str:
-    """Natural English for any combination of the café glosses, plus names."""
+    """Natural English for any glosses. Grammar signs build the sentence; the rest are words."""
     items = [g.strip().upper().replace(" ", "-") for g in glosses if g.strip()]
     if not items:
         return ""
     present = set(items)
-    names = [_spoken_word(g) for g in items if g not in _LEXICON]
-    if not (present & _LEXICON):
-        phrase = " ".join(word if i == 0 else word.lower() for i, word in enumerate(names))
-        return phrase if phrase.endswith(".") else phrase + "."
+    words = [g.replace("-", " ").lower() for g in items if g not in _GRAMMAR and g not in _NUMBER]
+    number = next((g for g in items if g in _NUMBER), None)
+    you = "YOU" in present and "ME" not in present
 
     parts: list[str] = []
     if "HELLO" in present:
         parts.append("Hi!")
     if "YES" in present:
         parts.append("Yes.")
-    clause = _main_clause(present, names)
+    clause = _main_clause(present, words, number, you)
     if clause:
         parts.append(clause)
     elif "NO" in present:
@@ -106,95 +106,113 @@ def compose_without_grok(glosses: Sequence[str]) -> str:
             parts.append("Thank you.")
     if "BYE" in present:
         parts.append("Bye.")
+    if not parts and words:
+        parts.append(_sentence(_have(words, number, you)))
     return " ".join(parts)
 
 
-def _main_clause(present: set[str], names: list[str]) -> str:
-    drinks = [d for d in _DRINKS if d in present]
-    number = next((n for n in _NUMBERS if n in present), None)
-    you = "YOU" in present and "ME" not in present
-    called = _name_phrase(names)
-
+def _main_clause(present: set[str], words: list[str], number: str | None, you: bool) -> str:
+    phrase = " ".join(words)
     if "HOW-MUCH" in present:
-        thing = _price(drinks, number)
+        thing = _priced(words, number)
         return f"How much is {thing}?"
+    if "WHERE" in present:
+        return f"Where is {('the ' + phrase) if phrase else 'it'}?"
+    if "WHEN" in present:
+        return f"When is {('the ' + phrase) if phrase else 'it'}?"
+    if "HOW" in present:
+        if you and not phrase:
+            return "How are you?"
+        return f"How is {phrase}?" if phrase else "How?"
     if "WHAT" in present and "NAME" in present:
-        if called:
-            owner = "your" if you else "my"
-            return f"Is {owner} name {called}?"
-        return "What's your name?" if you or "ME" not in present else "What's my name?"
-    if "WHAT" in present and ("WANT" in present or drinks):
+        who = "your" if you else "my"
+        return f"What's {who} name?" if not phrase else f"Is {who} name {phrase.title()}?"
+    if "WHAT" in present and ("WANT" in present or "NEED" in present):
         return "What would you like?" if you or "ME" not in present else "What would I like?"
     if "WHAT" in present:
+        if phrase:
+            who = "you" if you or "ME" not in present else "I"
+            return f"What do {who} {phrase}?"
         return "What?"
-    if "WANT" in present or (drinks and number is not None):
-        listed = _noun_list(drinks, number) if drinks else (called or "something")
-        if drinks and called:
-            listed = f"{listed} for {called}"
+    if "HURT" in present:
         if "NO" in present:
-            return f"You don't want {listed}." if you else f"I don't want {listed}."
-        core = f"You'd like {listed}" if you else f"I'd like {listed}"
+            return f"Your {phrase} doesn't hurt." if you and phrase else f"My {phrase} doesn't hurt." if phrase else "It doesn't hurt."
+        if phrase:
+            return f"Your {phrase} hurts." if you else f"My {phrase} hurts."
+        return "It hurts."
+    if "PAIN" in present:
+        owner = "You have" if you else "I have"
+        if "NO" in present:
+            owner = "You don't have" if you else "I don't have"
+        return f"{owner} {phrase + ' ' if phrase else ''}pain."
+    if "SICK" in present:
+        if you:
+            return "You're not sick." if "NO" in present else "You're sick."
+        return "I'm not sick." if "NO" in present else "I'm sick."
+    if "WANT" in present or "NEED" in present or (words and number is not None):
+        listed = _noun_phrase(words, number) or "something"
+        if "NO" in present:
+            verb = "need" if "NEED" in present and "WANT" not in present else "want"
+            return f"You don't {verb} {listed}." if you else f"I don't {verb} {listed}."
+        if "NEED" in present and "WANT" not in present:
+            core = f"You need {listed}" if you else f"I need {listed}"
+        elif "WANT" in present:
+            core = f"You'd like {listed}" if you else f"I'd like {listed}"
+        else:
+            return _have(words, number, you)
         return f"{core}, please."
     if "READY" in present:
-        if drinks:
+        if phrase:
             whose = "Your" if you else "My" if "ME" in present else "The"
-            extra = f" for {called}" if called else ""
-            return f"{whose} {_DRINK_WORD[drinks[0]]} is ready{extra}."
+            return f"{whose} {phrase} is ready."
         return "It's ready."
     if "WAIT" in present:
         return "Please wait."
     if "GOOD" in present:
-        if drinks:
-            return f"The {_DRINK_WORD[drinks[0]]} is good."
-        return "That's good."
+        return f"The {phrase} is good." if phrase else "That's good."
     if "NAME" in present:
+        shown = " ".join(w.title() for w in words)
         if you:
-            return f"Your name is {called}." if called else "What's your name?"
-        return f"My name is {called}." if called else "My name is…"
-    if drinks or number is not None:
-        listed = _noun_list(drinks, number) if drinks else number.lower()
-        text = listed[0].upper() + listed[1:]
-        return f"{text}, please." if "PLEASE" in present else f"{text}."
-    if called:
-        return f"I mean {called}." if not you else f"You mean {called}."
+            return f"Your name is {shown}." if shown else "What's your name?"
+        return f"My name is {shown}." if shown else "My name is…"
+    if words or number is not None:
+        return _have(words, number, you)
     return ""
 
 
-def _noun_list(drinks: list[str], number: str | None) -> str:
-    if not drinks:
-        return "something"
-    bits = [_noun(drink, number if i == 0 else None) for i, drink in enumerate(drinks)]
-    if len(bits) == 1:
-        return bits[0]
-    return ", ".join(bits[:-1]) + " and " + bits[-1]
+def _have(words: list[str], number: str | None, you: bool) -> str:
+    listed = _noun_phrase(words, number) or "something"
+    return f"You have {listed}." if you else f"I have {listed}."
 
 
-def _price(drinks: list[str], number: str | None) -> str:
-    if not drinks:
+def _priced(words: list[str], number: str | None) -> str:
+    if not words:
         return "that"
     if number not in (None, "ONE"):
-        return _noun(drinks[0], number)
-    return f"the {_DRINK_WORD[drinks[0]]}"
+        return _noun_phrase(words, number)
+    return "the " + " ".join(words)
 
 
-def _noun(drink: str, number: str | None) -> str:
-    word = _DRINK_WORD[drink]
-    if drink == "WATER":
-        if number in (None, "ONE"):
-            return "some water"
-        return f"{number.lower()} waters"
-    if number in (None, "ONE"):
-        return f"a {word}"
-    return f"{number.lower()} {word}s"
-
-
-def _spoken_word(gloss: str) -> str:
-    return gloss.replace("-", " ").title()
-
-
-def _name_phrase(words: list[str]) -> str:
+def _noun_phrase(words: list[str], number: str | None) -> str:
     if not words:
         return ""
-    if len(words) == 1:
-        return words[0]
-    return ", ".join(words[:-1]) + " and " + words[-1]
+    if number in (None, "ONE"):
+        if len(words) == 1:
+            return f"{_article(words[0])} {words[0]}"
+        return " ".join(words)
+    last = _plural(words[-1])
+    head = " ".join(words[:-1])
+    amount = _NUMBER[number]
+    return f"{amount} {head} {last}".replace("  ", " ").strip()
+
+
+def _article(word: str) -> str:
+    return "an" if word[:1].lower() in "aeiou" else "a"
+
+
+def _plural(word: str) -> str:
+    if word.endswith("y") and len(word) > 1 and word[-2].lower() not in "aeiou":
+        return word[:-1] + "ies"
+    if word.endswith(("s", "x", "ch", "sh")):
+        return word + "es"
+    return word + "s"

@@ -28,7 +28,11 @@ def test_cafe_order_is_a_normal_sentence_without_grok():
     assert compose_without_grok(["WHAT", "YOU", "WANT"]) == "What would you like?"
     assert compose_without_grok(["ME", "NAME", "ANNA"]) == "My name is Anna."
     assert compose_without_grok(["NO", "THANK-YOU"]) == "No, thank you."
-    assert compose_without_grok(["SOMETHING", "ELSE"]) == "Something else."
+    assert compose_without_grok(["SOMETHING", "ELSE"]) == "I have something else."
+    assert compose_without_grok(["ME", "HEAD", "HURT"]) == "My head hurts."
+    assert compose_without_grok(["ME", "NEED", "DOCTOR"]) == "I need a doctor, please."
+    assert compose_without_grok(["YOU", "SICK"]) == "You're sick."
+    assert compose_without_grok(["WHERE", "PHARMACY"]) == "Where is the pharmacy?"
 
 
 def test_cafe_reply_becomes_glosses_without_grok(monkeypatch):
@@ -40,7 +44,9 @@ def test_cafe_reply_becomes_glosses_without_grok(monkeypatch):
     assert [t.gloss for t in translate("Sure, what name?", vocab)] == ["WHAT", "NAME"]
     assert [t.gloss for t in translate("I'd like two coffees, please.", vocab)] == ["ME", "WANT", "TWO", "COFFEE", "PLEASE"]
     assert [t.gloss for t in translate("Your coffee is ready.", vocab + ["YOU", "READY"])] == ["YOU", "COFFEE", "READY"]
-    assert [t.gloss for t in translate("I don't want tea.", vocab)] == ["NO", "ME", "WANT", "TEA"]
+    assert [t.gloss for t in translate("I don't want tea.", vocab)] == ["ME", "NO", "WANT", "TEA"]
+    assert [t.gloss for t in translate("My head hurts.", vocab)] == ["ME", "HEAD", "HURT"]
+    assert [t.gloss for t in translate("I need a doctor, please.", vocab)] == ["ME", "NEED", "DOCTOR", "PLEASE"]
 
 
 def test_word_by_word_fallback_without_grok(monkeypatch):
@@ -50,5 +56,5 @@ def test_word_by_word_fallback_without_grok(monkeypatch):
     monkeypatch.setattr(config, "XAI_API_KEY", "")
     toks = translate("Your table is ready, Jack!", ["YOUR", "TABLE", "READY"])
     assert [(t.gloss, t.fingerspell) for t in toks] == [
-        ("YOUR", False), ("TABLE", False), ("READY", False), ("JACK", True)
+        ("YOU", True), ("TABLE", False), ("READY", False), ("JACK", True)
     ]

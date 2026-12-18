@@ -63,25 +63,32 @@ _WORD = {
     "yes": "YES", "yeah": "YES", "no": "NO", "not": "NO", "don't": "NO", "dont": "NO",
     "i": "ME", "i'm": "ME", "i'd": "ME", "me": "ME", "my": "ME",
     "you": "YOU", "your": "YOU", "you'd": "YOU",
-    "want": "WANT", "like": "WANT", "wants": "WANT",
-    "coffee": "COFFEE", "coffees": "COFFEE",
-    "tea": "TEA", "teas": "TEA",
-    "water": "WATER",
-    "one": "ONE", "two": "TWO", "three": "THREE",
+    "want": "WANT", "like": "WANT", "wants": "WANT", "need": "NEED",
+    "one": "ONE", "two": "TWO", "three": "THREE", "four": "FOUR", "five": "FIVE",
+    "six": "SIX", "seven": "SEVEN", "eight": "EIGHT", "nine": "NINE", "ten": "TEN",
     "name": "NAME",
     "what": "WHAT", "what's": "WHAT",
+    "where": "WHERE", "where's": "WHERE", "when": "WHEN", "how's": "HOW", "how": "HOW",
     "ready": "READY", "wait": "WAIT", "good": "GOOD",
+    "hurt": "HURT", "hurts": "HURT", "pain": "PAIN", "sick": "SICK",
     "bye": "BYE", "goodbye": "BYE",
 }
-_GLOSS_ORDER = [
-    "HELLO", "YES", "NO", "ME", "YOU", "WHAT", "HOW-MUCH", "WANT",
-    "ONE", "TWO", "THREE", "COFFEE", "TEA", "WATER", "NAME",
-    "READY", "WAIT", "GOOD", "PLEASE", "THANK-YOU", "BYE",
-]
 _SKIP = {w.lower() for w in FILLER} | {
     "sure", "okay", "ok", "well", "just", "so", "would", "can", "get",
     "it's", "it", "that's", "that", "do", "does", "about", "for", "and",
+    "have", "has", "had", "feel", "feels", "am", "was", "were", "with", "in", "on", "some",
 }
+
+
+def _content_gloss(word: str) -> str:
+    """A word that is not grammar: strip a plural so 'coffees' and 'doctors' stay one sign."""
+    if len(word) > 4 and word.endswith("ies"):
+        return (word[:-3] + "y").upper()
+    if len(word) > 4 and (word.endswith(("ches", "shes", "sses", "xes"))):
+        return word[:-2].upper()
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        return word[:-1].upper()
+    return word.upper()
 
 
 def cafe_glosses(text: str, vocab: list[str]) -> list[SignToken] | None:
@@ -102,23 +109,19 @@ def cafe_glosses(text: str, vocab: list[str]) -> list[SignToken] | None:
         folded.append((lowered[i], raw_words[i]))
         i += 1
 
-    glosses: list[str] = []
-    names: list[str] = []
+    found: list[str] = []
     for word, original in folded:
         if word in _SKIP:
             continue
         if word in {"thank you", "how much"}:
-            glosses.append("THANK-YOU" if word == "thank you" else "HOW-MUCH")
+            found.append("THANK-YOU" if word == "thank you" else "HOW-MUCH")
             continue
-        mapped = _WORD.get(word)
-        if mapped:
-            glosses.append(mapped)
+        if word in _WORD:
+            found.append(_WORD[word])
             continue
-        if original[:1].isupper() and word not in _WORD:
-            names.append(original.upper())
-            continue
-        return None
-    if not glosses and not names:
+        # Any other word is a gloss. A capitalised word keeps its spelling (Anna, not ANN).
+        found.append(original.upper() if original[:1].isupper() else _content_gloss(word))
+    if not found:
         return None
 
     known = set(vocab)
@@ -126,8 +129,7 @@ def cafe_glosses(text: str, vocab: list[str]) -> list[SignToken] | None:
     def tok(gloss: str) -> SignToken:
         return SignToken(gloss, gloss not in known)
 
-    ordered = [g for g in _GLOSS_ORDER if g in set(glosses)]
-    return [tok(g) for g in ordered] + [tok(n) for n in names]
+    return [tok(g) for g in found]
 
 
 def word_by_word(text: str, vocab: list[str]) -> list[SignToken]:

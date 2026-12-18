@@ -86,7 +86,7 @@ def test_relay_never_goes_blank_when_grok_fails(grok_on, monkeypatch):
     c = TestClient(main.app)
 
     tokens = c.post("/api/relay/to-signer", json={"text": "Your table is ready"}).json()["tokens"]
-    assert [t["gloss"] for t in tokens] == ["YOUR", "TABLE", "READY"]  # word by word, filler dropped
+    assert [t["gloss"] for t in tokens] == ["YOU", "TABLE", "READY"]
 
     r = c.post("/api/relay/from-signer", json={"glosses": ["THANK-YOU", "BYE"]}).json()
     assert r["text"] == "Thank you. Bye." and r["source"] == "fallback"
