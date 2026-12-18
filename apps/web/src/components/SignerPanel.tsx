@@ -155,7 +155,9 @@ export function SignerPanel() {
           </div>
         </div>
         <div className="subtitles" aria-live="polite">
-          {glosses.length ? (
+          {sentence ? (
+            <p className="said">{sentence}</p>
+          ) : glosses.length ? (
             <p className="signs">
               {glosses.map((g, n) => (
                 <span key={n} className={n === glosses.length - 1 ? "cur" : undefined}>
@@ -163,12 +165,10 @@ export function SignerPanel() {
                 </span>
               ))}
             </p>
-          ) : sentence ? (
-            <p className="said">{sentence}</p>
           ) : (
             <p className="hint">{hint}</p>
           )}
-          <p className="detail">{detail}</p>
+          <p className="detail">{sentence && glosses.length ? glosses.join(" ") : detail}</p>
         </div>
       </div>
       <details className="teach">

@@ -96,6 +96,22 @@ def test_relay_rejects_empty_lines(grok_on):
     c = TestClient(main.app)
     assert c.post("/api/relay/to-signer", json={"text": "  "}).status_code == 400
     assert c.post("/api/relay/from-signer", json={"glosses": []}).status_code == 400
+    # A body with neither glosses nor text is the same empty line, not a validation 422.
+    assert c.post("/api/relay/from-signer", json={}).status_code == 400
+
+
+def test_from_signer_accepts_glosses_without_text(monkeypatch):
+    """The camera posts glosses and no text. That must not 422, and it must come back as a sentence."""
+    monkeypatch.setattr(config, "XAI_API_KEY", "")
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")
+    c = TestClient(main.app)
+    for glosses, sentence in ((["HOW-MUCH"], "How much is that?"), (["TWO"], "Two.")):
+        response = c.post("/api/relay/from-signer", json={"glosses": glosses})
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert body["text"] == sentence
+        assert body["glosses"] == glosses
+        assert body["source"] == "fallback"
 
 
 def test_long_poll_returns_as_soon_as_a_sentence_is_ready(grok_on):
