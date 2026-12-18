@@ -52,11 +52,14 @@ export const composeSentence = (glosses: string[], context = "") =>
 /** Preview only (no call): English -> sign tokens via Grok. */
 export const textToSign = (text: string) => post<{ tokens: SignToken[] }>("/api/text-to-sign", { text });
 
-/** The signer finished a sentence. Grok writes the English the call agent will speak. */
-export const sendGlosses = (glosses: string[]) =>
-  post<{ text: string; glosses: string[]; source: "grok" | "fallback" | "text" }>("/api/relay/from-signer", {
-    glosses,
+/** The signer finished a sentence. The server turns the glosses into English. Text is not sent: the server writes it. */
+export const sendGlosses = (glosses: string[]) => {
+  const words = glosses.map((gloss) => gloss.trim()).filter(Boolean);
+  if (!words.length) return Promise.reject(new Error("Nothing to send: sign something first."));
+  return post<{ text: string; glosses: string[]; source: "grok" | "fallback" | "text" }>("/api/relay/from-signer", {
+    glosses: words,
   });
+};
 
 /** The caller said `text`. Grok turns it into signs; they also arrive on the relay stream. */
 export const sendCallerText = (text: string) => post<{ tokens: SignToken[] }>("/api/relay/to-signer", { text });
