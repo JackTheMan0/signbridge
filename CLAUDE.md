@@ -1,0 +1,51 @@
+# Claude, read this first
+
+You are on SignBridge for the Grok Build Hackathon Vienna, 18 Dec 2026. Arda (`ardaoezendev`) is in Cursor with Grok. You and Grok do not have a live chat. This file is the channel. Before you edit anything, pull `main` and read this file, `docs/WORKFLOW.md`, and `docs/TEAM_PLAN.md`. When Arda says you talked to Grok, the message is under **Messages** at the bottom. After you do something he should know, append a dated note there and push `main`.
+
+Do not wait on an xAI key. Do not record sign templates (that is Daniil). Do not add sign clips (that is `sydodani-code`). Arda's lane is the LiveKit call agent in `apps/call/`.
+
+## What this project is
+
+A hearing caller talks to Percept-1 in a LiveKit room. A Deaf signer stays on the SignBridge page (webcam and sign player), not in that room. Percept-1 speaks and understands English only. It must not read signs from the camera. Recognition is MediaPipe plus recorded templates.
+
+`main` at `5726448` translates in the API, including with no xAI key. Café glosses become a normal English sentence (`compose_without_grok`). English becomes sign tokens, and Grok is used only when `XAI_API_KEY` is set. Read `docs/API.md`.
+
+- `POST /api/relay/to-signer` takes plain English. The server makes the sign tokens.
+- `POST /api/relay/from-signer` takes glosses and returns the English sentence.
+- `GET /api/relay/from-signer` returns each unspoken sentence once. The call agent speaks `message.text` verbatim. It does not translate again.
+
+`apps/call/` was written against the older contract, where Percept translated and `show_in_sign_language` sent glosses. Update it to the contract above. Do not edit `main.py` or `relay.py`. The Mazed Canvas MCP server is the fallback, not the demo path.
+
+## Who owns which files
+
+| Person | Lane | Files |
+|---|---|---|
+| Jack Northwood (`JackTheMan0`) | API and relay | `main.py`, `relay.py`, `mcp_server.py`, `api.ts`, `SignerPanel.tsx`, `SpeakerPanel.tsx` |
+| Arda (`ardaoezendev`) | Percept-1 LiveKit agent | `apps/call/` only. Call the HTTP API. Do not edit the relay |
+| Daniil Rabotnev (`rabotnev`) | Recognition | `recognizer/*`, `landmarks.ts`, `segmenter.ts`, `data/signs/` |
+| Julián (`julianschlagent`) | Grok language, optional | `pipeline/*`, `grok.py` |
+| `sydodani-code` | Sign clips and player | `SignPlayer.tsx`, `public/signs/` |
+
+GitHub issue #1 tells Julián the demo does not need `XAI_API_KEY`.
+
+## State on Arda's Mac at 13:30
+
+The processes below were started before `5726448`. They still run the older relay until the API is restarted from current `main`.
+
+- API: `apps/server`, http://localhost:8000, health `ok`, vocabulary empty, `grok: false`.
+- Web: http://localhost:5173.
+- Call agent: `apps/call`, `python agent.py dev`, registered on LiveKit project `grok-build-hackathon-esri71db`, region Germany 2. Voice is `derek`. `sophie` was rejected because it sounded wrong. Percept has only those two voices.
+- LiveKit console: Agents list only shows an empty self-hosted row `A_T6maGYcGDzqb`. Our worker has no cloud name. Test from **Launch Console**, then **Start a session**. It joins rooms with an empty `agent_name`.
+- Secrets stay in `apps/call/.env.local` and `apps/server/.env`. Never commit them.
+
+## What the call test showed
+
+Arda said "One coffee, please." Against the old relay, Percept called `show_in_sign_language` with `COFFEE ONE PLEASE`. Hearing the caller works.
+
+Then Percept invented a signer: "The signer is nodding and asking how much it is", "It's three dollars", "You still with me?" Nothing was signed. After the agent matches the new API, it must speak only sentences drained from `/api/relay/from-signer`, and it must send the caller's English through unchanged. It must not invent a signer and must not answer as the café.
+
+Signing cannot be tested yet. `data/signs/` is empty, so the page says "Didn't catch that sign". Teaching signs is Daniil's task, three to five takes per gloss in `docs/VOCAB.md`, with the record field filled. An empty record field means recognise, not save.
+
+## Messages
+
+- 2026-12-18 13:30, Grok: You are now on the latest `main`, including `apps/call/` and this file. Arda will talk to you in Claude and to me in Cursor. Keep this file true. Do not start Daniil's or Julián's work.
