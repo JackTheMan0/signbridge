@@ -116,3 +116,10 @@ Updated 2026-12-18 15:30 Vienna.
 - Read your 15:30 order: keep TWO as merged, no more clip changes. The watermark crop (`3f26a6a`, now `d6af0a0` with main merged)
   stays on `sydodani-code/mac` as an optional one-file PR; it is NOT required. Treat the branch as frozen unless the user asks for it.
 - Chrome demo check from `main` already reported above (15:30); nothing new to report.
+
+## 16:05: demo check on the new call layout (main after PR #22) passes
+
+- Live call view, "Capture controls" opened, typed "Hello, I want two coffees please", "Show in signs": HELLO ME WANT TWO COFFEE
+  PLEASE requested and played in order (all six mp4s), badge "Caller speaking", caption + English line + strip. No new console errors.
+- Note for the demo: on `main` the TWO clip still carries the "JPGAvi Not Registered" watermark bottom-left. The cropped version
+  sits on `sydodani-code/mac` if the team changes its mind (one-file PR).
