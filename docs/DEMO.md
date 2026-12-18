@@ -107,45 +107,33 @@ hear the same sentence.
 | Percept-1 never joins | `LIVEKIT_URL` not reachable, or the worker is not running in `dev` mode |
 | Old behaviour after pulling `main` | The API was not restarted |
 
-## Demo script (2 minutes): calling the doctor
+## Demo script: the pharmacy call
 
-The scene: a Deaf patient calls their doctor's office on a video call. Every line below was run through the
-API; the receptionist's lines spell at most one short word.
+**The demo is a Deaf person calling a pharmacy** (team decision, Julian, 16:50). The full dialogue, the signs to
+record and the 90-second script are in [`DEMO-PHARMACY.md`](DEMO-PHARMACY.md) (PR #40). In short:
 
-Two people: the **presenter** at the SignBridge laptop (the patient, signing), and the **receptionist** in the
-Google Meet (or the LiveKit console), on a speaker the room can hear. Sign language is **ASL**, speech is
-**English**. The page opens on **Live call**: the patient's camera on the left, the receptionist's words as
-signs on the right, one shared conversation underneath. The **Bridge** in the middle says which model translates
-(**Claude** with the Claude key, **Grok** with an xAI key). Keep **Capture controls** closed on stage.
-
-**Before the demo, on the demo laptop:** teach the three new signs: **Capture controls** → **Teach a sign** →
-type `SICK`, sign it 3 to 5 times, clear the name; the same for `HEAD` and `HOT`. Then close Capture controls.
-
-| Time | Who | Does or says | Shows / hears |
+| # | Who | Signs or says | The other side gets |
 |---|---|---|---|
-| 0:00 | Presenter | "If you're Deaf, you can't just call your doctor. You book an interpreter days ahead, or you don't call. SignBridge fixes that." | |
-| 0:12 | Presenter | Points: "Left is me, signing. Right is what I see. The receptionist is on a normal video call and only hears English." | |
-| 0:22 | Patient (signs) | `HELLO` `ME` `SICK`, then hands down | Receptionist hears: *"Hi! I'm sick."* |
-| 0:32 | Receptionist | "Oh no! What hurts?" | Patient sees `WHAT`, then `HURT` fingerspelled |
-| 0:42 | Patient (signs) | `ME` `HEAD` `HOT`, then hands down | Receptionist hears something like *"My head hurts and I have a fever."* (Claude/Grok) |
-| 0:55 | Receptionist | "Please wait." … "Is tomorrow good?" | `PLEASE` `WAIT`, then `TOMORROW` fingerspelled, `GOOD` |
-| 1:10 | Patient (signs) | `YES` `THANK-YOU` `BYE` | Receptionist hears: *"Yes. Thank you. Bye."* |
-| 1:20 | Presenter | "Signs the system has no clip for are fingerspelled, letter by letter. It never invents a sign." | |
-| 1:30 | Presenter | "Hand tracking runs in the browser, so no video of me leaves the laptop. Claude or Grok turns signs into English and English into signs, and Percept-1 is the voice on the call." | |
-| 1:50 | Presenter | "A doctor, a bank, a landlord: any call, no interpreter booking." | |
-| 2:00 | | End. | |
+| 1 | Signer | `HELLO ME HEAD PAIN` | *"Hi! My head hurts."* |
+| 2 | Pharmacist | "Do you have a fever?" | `YOU HAVE FEVER`, all three as clips |
+| 3 | Signer | `ME CAN NO TAKE ASPIRIN` | *"I can't take an aspirin."* |
+| 4 | Pharmacist | "I have ibuprofen for you." | `ME HAVE IBUPROFEN FOR YOU`, with IBUPROFEN fingerspelled on purpose |
+| 5 | Signer | `YES HOW-MUCH` | *"Yes. How much is that?"* |
+| 6 | Pharmacist | "Ten euros. It is ready now." | `TEN EURO IT READY NOW`, with EURO fingerspelled (no clip exists) |
+| 7 | Signer | `THANK-YOU BYE` | *"Thank you. Bye."* |
 
-Words to keep out of the receptionist's lines: "morning", "nothing", "something", "evening" (they come out as
-wrong stems), and long words that are fingerspelled slowly ("appointment", "doctor"). Hands down between signs:
-the recogniser can read a random hand movement as a word.
+**Before the demo, on the demo laptop:** teach `HEAD`, `PAIN`, `CAN`, `TAKE` and `ASPIRIN` (Capture controls →
+Teach a sign, 2 to 5 takes each, then clear the name). The pharmacist's clips (HAVE, FEVER, FOR, NOW, TEN, IT) are on
+`main` (#41). The page opens on **Live call**, and the **Bridge** in the middle names the model that translates.
+Keep **Capture controls** closed on stage. Hands down between signs: the recogniser can read a random movement as a word.
 
 **Fallbacks.** Decide them before going on stage. Say one calm sentence and carry on.
 
 - **Sign not recognised** (left panel says "Didn't catch that sign"): from a second terminal, send the line with
-  `curl -X POST localhost:8000/api/relay/from-signer -H 'content-type: application/json' -d '{"glosses":["HELLO","ME","SICK"]}'`
-  (then `["ME","HEAD","HOT"]` and `["YES","THANK-YOU","BYE"]`).
+  `curl -X POST localhost:8000/api/relay/from-signer -H 'content-type: application/json' -d '{"glosses":["HELLO","ME","HEAD","PAIN"]}'`
+  (all four lines are in [`DEMO-PHARMACY.md`](DEMO-PHARMACY.md#fallback-injects-from-a-terminal)).
 - **Call drops or Percept-1 is silent:** click **Capture controls** (top), type the caller's line into
-  "Type what the caller says" ("Oh no! What hurts?") and press **Show in signs**. The signer's side works the same.
+  "Type what the caller says" ("Do you have a fever?") and press **Show in signs**. The signer's side works the same.
 - **Grok slow or no key:** nothing to do. Without Grok, glosses still become a plain English sentence and
   English still becomes signs word by word.
 - **A clip doesn't load:** the player fingerspells that word by itself after a moment.
@@ -162,7 +150,7 @@ the recogniser can read a random hand movement as a word.
    Press Esc once to confirm it leaves fullscreen.
 4. Record a backup screen video of one good run (with sound) and keep it on the laptop's desktop.
 5. Agree who presses what: presenter signs and talks, caller speaks, a third person runs the `curl` fallback.
-6. Ten minutes before going on stage: restart the API, reload the page, run the first line (`HELLO ME SICK`) once.
-   Check that SICK, HEAD and HOT were taught on this laptop: Capture controls → Teach a sign shows "22 signs known".
+6. Ten minutes before going on stage: restart the API, reload the page, run the first line (`HELLO ME HEAD PAIN`) once.
+   Check that HEAD, PAIN, CAN, TAKE and ASPIRIN were taught on this laptop: `curl localhost:8000/api/health` lists them in `vocabulary`.
 7. The server needs Python 3.11 or 3.12 (TensorFlow has no 3.13 build yet). If `uv sync` fails, run
    `uv sync --python 3.12` in `apps/server`. See issue #15.
