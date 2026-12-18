@@ -238,7 +238,7 @@ button.quiet[aria-pressed="true"] { background: var(--text); color: #fff; box-sh
 button.primary { background: var(--text); }
 
 /* signer tile | bridge | caller tile, the conversation under both */
-.call { grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr); grid-template-rows: auto minmax(150px, 1fr); gap: 16px 0; align-items: start; }
+.call { grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr); grid-template-rows: auto minmax(100px, 1fr); gap: 16px 0; align-items: start; }
 .conversation { grid-column: 1 / -1; }
 .bridge { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 12px; }
 .bridge .flow.to-caller { color: var(--signer); animation: sb-flow 1s ease-in-out infinite alternate; }
