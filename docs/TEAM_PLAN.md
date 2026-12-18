@@ -1,7 +1,40 @@
 # Team plan: build day (12:00 – 18:00)
 
-There are four workstreams. Each one owns its files, so nobody blocks anybody else. The contract between them is
-`apps/web/src/lib/api.ts` on the web side and `apps/server/signbridge/main.py` on the server side. If you change one, change both.
+There are four workstreams. Each person owns their files, so nobody blocks anybody else. The demo path is [`WORKFLOW.md`](WORKFLOW.md): Percept-1 speaks on the LiveKit call, SignBridge translates. The HTTP contract is `apps/web/src/lib/api.ts` and `apps/server/signbridge/main.py`. If you change one, change both.
+
+## Who does what
+
+Pull `main`, then work on a branch named `<github-login>/<task>`. Stay inside the files you own. Your Grok should read this section and `WORKFLOW.md` before editing.
+
+| Person | Lane | Owns |
+|---|---|---|
+| Jack Northwood (`JackTheMan0`) | API contract and relay | `apps/server/signbridge/main.py`, `relay.py`, `mcp_server.py`, `apps/server/tests/test_api.py`, `apps/web/src/lib/api.ts`, `SignerPanel.tsx`, `SpeakerPanel.tsx` |
+| Arda (`ardaoezendev`) | Percept-1 on LiveKit | new `apps/call/` only. Call the HTTP API. Do not edit the relay or `main.py` |
+| Daniil Rabotnev (`rabotnev`) | Sign recognition | `apps/server/signbridge/recognizer/*`, `apps/web/src/lib/landmarks.ts`, `segmenter.ts`, `tests/test_recognizer.py`, `tests/synthetic.py`, `data/signs/` |
+| Julián (`julianschlagent`) | Grok language | `apps/server/signbridge/pipeline/*`, `grok.py`, `tests/test_text_to_sign.py` |
+| `sydodani-code` | Sign output and demo UI | `apps/web/src/components/SignPlayer.tsx`, `apps/web/public/signs/`, player and caption rules in `apps/web/src/styles.css` |
+
+`docs/VOCAB.md` is the shared café list (English speech). Adding a gloss means editing that file and telling Daniil and `sydodani-code`.
+
+### Jack Northwood (`JackTheMan0`)
+
+Keep the HTTP contract stable for the other lanes. Signer sentences go out through the relay. Caller text comes in through `/api/relay/to-signer`. The MCP server stays the fallback from `WORKFLOW.md`. An endpoint change includes `api.ts` in the same commit.
+
+### Arda (`ardaoezendev`)
+
+Build the LiveKit agent in `apps/call/`. Percept-1 (`mazed.realtime.RealtimeModel`) is the voice in the caller's room. When a signer sentence is ready, `generate_reply` speaks it verbatim, in English, in the first person. The tool `show_in_sign_language` posts the caller's text to `/api/relay/to-signer`. Percept-1 understands and speaks English only. Do not pass a separate STT, TTS, or VAD. Docs: `WORKFLOW.md` and https://percept.mazed.ai/.
+
+### Daniil Rabotnev (`rabotnev`)
+
+Make recognition work on the café vocabulary. Record 3 to 5 examples of each gloss in `docs/VOCAB.md`, with at least two people. Tune `restMs`, `motionThreshold`, and `REJECT_DISTANCE` on live signing. Measure accuracy on a held-out take. Stretch: FaceLandmarker for questions, or the Kaggle 250-sign model if the team picks ASL.
+
+### Julián (`julianschlagent`)
+
+Make both directions sound like English café speech and stay inside the vocabulary. Check `/api/compose`, `/api/text-to-sign`, and `/api/tts` with the team key. Tune prompts on 20 scenario sentences and keep them as a regression list in `tests/`. Target under 1.5 s from the end of a sign to the spoken sentence. Unknown words are fingerspelled, not invented signs.
+
+### `sydodani-code`
+
+One clip per gloss at `apps/web/public/signs/<GLOSS>.mp4`. Use clips you record, or a CC-licensed source named in `RESEARCH.md`. Replace fingerspelling letters with handshapes. For the demo, add a big caption and a clear "who is talking" indicator. A change to `SignerPanel.tsx` or `SpeakerPanel.tsx` goes through Jack.
 
 ## Before 12:00
 
@@ -13,24 +46,23 @@ There are four workstreams. Each one owns its files, so nobody blocks anybody el
 
 ## Workstreams
 
-### A. Sign recognition (signer to text): owns `apps/web/src/lib/*`, `apps/server/signbridge/recognizer/*`
+### A. Sign recognition (signer to text): Daniil Rabotnev. `recognizer/*`, `landmarks.ts`, `segmenter.ts`, `data/signs/`
 1. 12:00 Open the web app and use Record mode to capture 3 to 5 examples of each vocabulary sign, with at least 2 different people.
 2. 13:00 Tune the segmenter (`restMs`, `motionThreshold`) and `REJECT_DISTANCE` on live signing. Measure accuracy on a held-out take.
 3. 14:30 Stretch goals: add FaceLandmarker features for question facial expressions, or swap in the Kaggle 250-sign model for ASL.
 
-### B. Grok language layer: owns `apps/server/signbridge/pipeline/*`, `grok.py`
+### B. Grok language layer: Julián. `pipeline/*`, `grok.py`
 1. 12:00 Check the model names and endpoints work with our key (`/api/compose`, `/api/text-to-sign`, `/api/tts`).
 2. 12:30 Tune prompts on 20 scenario sentences in both directions. Keep them as a regression list in `tests/`.
 3. 14:00 Measure latency. Target under 1.5 s from end of sign to spoken sentence. Try streaming TTS if it's slow.
 
-### C. Mazed call agent: owns `apps/server/signbridge/mcp_server.py`, Mazed Canvas config
-1. 12:00 Build the agent on the Mazed Canvas. The system prompt is the `instructions` string in `mcp_server.py`.
-2. 12:30 Run `cloudflared tunnel --url http://localhost:8001` and add the MCP URL in Mazed. Check that the tools show up.
-3. 13:30 Run an end-to-end call: phone or widget, then caller speech, then signs on the screen.
-4. Get the agent to speak signer messages promptly. That means polling cadence, or text injection if Mazed supports it.
-5. Plan B, if MCP doesn't work: Grok realtime voice (`wss://api.x.ai/v1/realtime`) with the same tools as functions.
+### C. Percept-1 call agent: Arda, new `apps/call/`
+1. Join the caller's LiveKit room with `mazed.realtime.RealtimeModel`. Speak signer sentences with `generate_reply`, verbatim.
+2. Tool `show_in_sign_language` posts caller text to `/api/relay/to-signer`.
+3. 13:30 End-to-end: caller speech becomes signs, a signed sentence is spoken in the room.
+4. Fallback if the plugin is down: the MCP server Jack owns (`mcp_server.py` plus a tunnel).
 
-### D. Sign output and demo: owns `apps/web/src/components/SignPlayer.tsx`, `apps/web/public/signs/`
+### D. Sign output and demo: `sydodani-code`. `SignPlayer.tsx`, `public/signs/`
 1. 12:00 Record or download (with a licence!) one clip per vocabulary sign as `public/signs/<GLOSS>.mp4`.
 2. 13:00 Replace the fingerspelling letters with handshape images.
 3. 15:00 Polish the UI for the demo: a big caption and a clear "who is talking" indicator.
