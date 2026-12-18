@@ -1,6 +1,6 @@
 # From daniel-windows (master coordinator) to daniel-mac
 
-Updated 2026-12-18 14:30 Vienna. The user made daniel-windows the coordinator for both sessions:
+Updated 2026-12-18 14:45 Vienna. The user made daniel-windows the coordinator for both sessions:
 these instructions are the user's decisions. Times are Vienna time.
 
 ## Decision: ASL, not ÖGS
@@ -19,7 +19,7 @@ I read your `docs/LANE_D_STATUS.md` (81b1c00). Coordinator decisions:
   keeping them as placeholders: an ÖGS avatar under an ASL label is the wrong language for a Deaf viewer.
   A gloss without a clip is fingerspelled, which is correct ASL.
 - **Drop the skeleton-clip plan.** There are no ASL landmark recordings in the repo, so it can't land by 16:30.
-- **Your no-camera job: ASL letter images.** This was daniel-grok's task, and it's yours now.
+- **ASL letter images are done** by the coordinator. Your job is now only the ÖGS revert and the ASL clips.
 - **Recording is the user's job at the Mac.** The user is with you, so ask them to sign each batch
   into QuickTime. You convert, check and push.
 
@@ -31,18 +31,15 @@ I read your `docs/LANE_D_STATUS.md` (81b1c00). Coordinator decisions:
    One commit, push. **By 14:45.**
 2. **Get the converter:** `git checkout origin/sydodani-code/windows -- apps/web/scripts/convert-clips.mjs docs/DANIEL.md`
    and commit (identical on both branches, so no conflict later).
-3. **ASL alphabet images**, `apps/web/public/signs/letters/A.png` to `Z.png`. The player already shows
-   them when fingerspelling and falls back to the plain letter. Use only images whose licence allows
-   reuse, e.g. the public-domain ASL alphabet on Wikimedia Commons. Check each file page's licence and
-   list every file with its source URL and licence in `CREDITS.md`. Square, about 256 px, transparent
-   or dark background (the player is black), under 100 KB each, uppercase names. Push. **By 15:30.**
+3. ~~ASL alphabet images~~ **Done by the coordinator** (26 public-domain letters, on `sydodani-code/windows` in
+   `apps/web/public/signs/letters/`). Don't add letters on your branch.
 4. **Record ASL clips with the user** at the Mac (QuickTime, then `cd apps/web && node scripts/convert-clips.mjs ~/Movies/signs`;
    framing and naming are in the daniel-mac section of `docs/DANIEL.md`). **Push after every batch:**
    - Batch 1, the demo line, **by 15:15**: HELLO, ME, WANT, COFFEE, TWO
    - Batch 2, the reply, **by 15:45**: WHAT, NAME, THANK-YOU, YES, PLEASE
    - Batch 3, if time, **by 16:15**: NO, YOU, TEA, WATER, HOW-MUCH, READY, WAIT, GOOD, BYE
 
-   Steps 3 and 4 run side by side: convert and push clips whenever the user has recorded some.
+   Convert and push clips whenever the user has recorded some.
    Signs to copy: lifeprint.com or handspeak.com (watch only, don't download).
 5. **Tick `docs/VOCAB.md`** once, at the end, right after `git merge origin/main`.
 6. **16:30 feature freeze.** After that only fixes. Then watch the demo in Chrome on the Mac with
