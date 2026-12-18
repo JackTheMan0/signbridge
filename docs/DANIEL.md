@@ -12,7 +12,9 @@ daniel-grok starts only after both of them are working.
 | **daniel-windows** | `sydodani-code/windows` | `apps/web/src/components/SignPlayer.tsx`, the `.sign-player` rules in `apps/web/src/styles.css`|
 | **daniel-grok** (later) | `sydodani-code/grok` | `apps/web/public/signs/letters/*.png`, the demo script and rehearsal notes|
 
-Shared by all three: this file and `apps/web/scripts/check-signs.mjs`.
+Shared by all three: this file, `apps/web/scripts/check-signs.mjs` and `apps/web/scripts/convert-clips.mjs`.
+
+**Sign language: ASL** (with English speech), the server default `SIGN_LANGUAGE=ASL`.
 
 Rules for every worker:
 
@@ -105,7 +107,7 @@ Do all four on each machine before starting lane work. Tell the others when you'
 
 ## daniel-mac: the sign clips
 
-One clip per gloss in `docs/VOCAB.md`, saved as `apps/web/public/signs/<GLOSS>.mp4`.
+One ASL clip per gloss in `docs/VOCAB.md`, saved as `apps/web/public/signs/<GLOSS>.mp4`.
 
 - **Name:** exactly the gloss in uppercase: `HELLO.mp4`, `THANK-YOU.mp4`, `HOW-MUCH.mp4`. macOS and
   Windows ignore case, but the deployed site does not, so `hello.mp4` works for you and breaks later.
@@ -114,17 +116,22 @@ One clip per gloss in `docs/VOCAB.md`, saved as `apps/web/public/signs/<GLOSS>.m
 - **Record:** QuickTime Player, File, New Movie Recording. Plain background, good light, the signer
   framed from the waist up. Captions cover the bottom quarter of the player, so keep the signing in
   the upper three quarters of the frame (leave space below the hands).
-- **Convert:** QuickTime saves `.mov`, often in HEVC, and Chrome on Windows can't play HEVC. Always
-  convert:
+- **Name the recordings** after the gloss when QuickTime saves them, into one folder, e.g.
+  `~/Movies/signs/hello.mov`, `Thank You.mov`, `how much.mov`. Case and spaces don't matter. Record
+  extra takes as `hello 2.mov`: the newest take wins. Trim each one in QuickTime (Cmd+T) to the sign.
+- **Convert all of them at once.** QuickTime saves `.mov`, often in HEVC, and Chrome on Windows can't
+  play HEVC. The script makes H.264 `.mp4` clips with the right names, then runs the check:
 
   ```bash
-  ffmpeg -i HELLO.mov -an -vf "scale=640:-2,fps=30" -c:v libx264 -pix_fmt yuv420p -movflags +faststart apps/web/public/signs/HELLO.mp4
+  cd apps/web && node scripts/convert-clips.mjs ~/Movies/signs
   ```
 
-- **Licence:** only your own recordings or clips whose licence allows reuse (HandsUp ÖGS is
-  CC BY-SA 4.0). Write the source and licence of every clip you didn't record into
-  `apps/web/public/signs/CREDITS.md`. Never use SpreadTheSign clips.
-- **Check:** `cd apps/web && node scripts/check-signs.mjs`. It lists missing glosses and fails on a
+  Run it again after recording more: it skips clips that are already done. `--trim 0.3` cuts 0.3 s
+  off both ends, `--force` redoes everything, `--any` allows glosses that aren't in `VOCAB.md`.
+- **Licence:** record the clips yourselves. The ASL datasets in `RESEARCH.md` (WLASL, ASL Citizen)
+  are non-commercial only, so don't commit their videos without the team agreeing. Credit any clip
+  you didn't record in `apps/web/public/signs/CREDITS.md`. Never use SpreadTheSign clips.
+- **Check:** the convert script runs it for you, or run `node scripts/check-signs.mjs` on its own. It lists missing glosses and fails on a
   wrong name, `.mov`, HEVC or a clip over 2 MB. Daniil ticks the other column of the same
   `VOCAB.md` rows, so tick "Output clip" in one commit at the end, right after merging `main`, not clip by clip.
 - **Test on Windows too:** after you push, daniel-windows pulls and plays the clips in Chrome there.
