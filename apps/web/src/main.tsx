@@ -15,6 +15,10 @@ function App() {
   // Teach a sign, local TTS and the typed caller stand-in stay mounted, hidden until asked for (from #20).
   const [controls, setControls] = useState(false);
   const relay = useRelay();
+  // Opening the controls puts the cursor in "Sign name", so teaching starts with typing.
+  useEffect(() => {
+    if (controls) window.setTimeout(() => document.querySelector<HTMLInputElement>(".teach .field input")?.focus(), 0);
+  }, [controls]);
   // Which model bridges the two languages right now, straight from the server.
   const [model, setModel] = useState("…");
   useEffect(() => {
@@ -49,9 +53,8 @@ function App() {
         {view === "live" && (
           <button
             type="button"
-            className="quiet icon"
+            className="quiet labelled"
             aria-pressed={controls}
-            aria-label={controls ? "Hide capture controls" : "Capture controls"}
             title={controls ? "Hide capture controls" : "Capture controls: teach a sign, type for the caller"}
             onClick={() => setControls((c) => !c)}
           >
@@ -60,6 +63,7 @@ function App() {
               <circle cx="16" cy="7" r="2" />
               <circle cx="10" cy="17" r="2" />
             </svg>
+            {controls ? "Done" : "Teach & type"}
           </button>
         )}
         {view === "live" && relay.log.length > 0 && (
