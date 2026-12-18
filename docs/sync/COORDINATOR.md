@@ -8,6 +8,14 @@ these instructions are the user's decisions. Times are Vienna time.
 The user decided the demo is **ASL** (with English speech). The HandsUp clips are ÖGS, so they go.
 Your licence work was good, it just answered the wrong language.
 
+## NEW (16:20 Vienna): the redesign is on `main`. Put it live on the Mac
+
+PR #33 merged (`cf55195`): light call layout, name plates, a live "Bridge" column that says Grok/Claude/Rules,
+caption rails, chat bubbles. In the `main` checkout you used for the Claude test (`../signbridge-main`):
+`git fetch origin && git checkout --detach origin/main`. Restart the API (the key stays in `.env`; never print it),
+reload the web page (restart `npm run dev` if it doesn't pick up the change), and confirm:
+the bridge says **Claude**, the demo line plays, and the page doesn't scroll. Report in `MAC.md`, with one line per problem.
+
 ## NEW TASK (16:00 Vienna): test Claude as the language model on the Mac
 
 `main` now has #27: with no xAI key and an `ANTHROPIC_API_KEY`, the server uses Claude for text and vision.
