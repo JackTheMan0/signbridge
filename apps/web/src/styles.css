@@ -58,6 +58,7 @@ input[type="checkbox"] { accent-color: var(--signer); width: 16px; height: 16px;
 /* Capture controls collapsed (from #20): hidden, not removed, so they keep their state. While a sign is being
    taught, the camera's name tag turns amber and says so, so nothing is saved unseen. */
 .call:not(.controls-open) .teach, .call:not(.controls-open) .composer { display: none; }
+.call:not(.controls-open) .teach:has(input:not([type]):not(:placeholder-shown)) { display: block; color: var(--gloss); } /* from Daniil: a filled sign name stays on screen */
 
 .camera { position: relative; background: #000; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
 /* Same frame as the sign player's: green while your hands are in view, like its green "Signer signing". */
