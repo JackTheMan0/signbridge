@@ -70,7 +70,7 @@ def health() -> dict[str, Any]:
         "llm": config.llm_provider() or None,  # "grok", "claude", or none (rule-based)
         "mazed": bool(config.MAZED_API_KEY),
         "text_model": config.GROK_TEXT_MODEL,
-        "asl_model": available(),
+        "asl_model": config.ASL_MODEL and available(),  # off unless ASL_MODEL=on, see config
     }
 
 
