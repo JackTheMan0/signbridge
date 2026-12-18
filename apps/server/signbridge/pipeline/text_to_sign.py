@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Iterable
 
 from .. import config, grok
+from .spoken import to_glosses
 
 SYSTEM = (
     "You translate spoken {spoken} into {lang} gloss order (topic-comment, time first, "
@@ -44,17 +45,23 @@ FILLER = {"A", "AN", "THE", "IS", "ARE", "AM", "BE", "TO", "OF", "DER", "DIE", "
 
 
 def translate(text: str, vocab: list[str]) -> list[SignToken]:
-    """Grok translation, falling back to word-by-word if there is no key or the call fails."""
-    if not config.XAI_API_KEY:
+    """Grok translation. Without a key, or if Grok fails: glosses for any sentence."""
+    if config.XAI_API_KEY:
+        try:
+            raw = grok.complete_json(
+                SYSTEM.format(spoken=config.SPOKEN_LANGUAGE, lang=config.SIGN_LANGUAGE, vocab=", ".join(vocab) or "(empty)"),
+                text,
+            )
+            parsed = validate(raw, vocab)
+            if parsed:
+                return parsed
+        except Exception:  # noqa: BLE001 - a live demo must never go blank
+            pass
+    glosses = to_glosses(text)
+    if not glosses:
         return word_by_word(text, vocab)
-    try:
-        raw = grok.complete_json(
-            SYSTEM.format(spoken=config.SPOKEN_LANGUAGE, lang=config.SIGN_LANGUAGE, vocab=", ".join(vocab) or "(empty)"),
-            text,
-        )
-        return validate(raw, vocab) or word_by_word(text, vocab)
-    except Exception:  # noqa: BLE001 - a live demo must never go blank
-        return word_by_word(text, vocab)
+    known = set(vocab)
+    return [SignToken(g, g not in known) for g in glosses]
 
 
 def word_by_word(text: str, vocab: list[str]) -> list[SignToken]:

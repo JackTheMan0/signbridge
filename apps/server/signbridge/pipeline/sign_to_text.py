@@ -15,6 +15,7 @@ from typing import Any, Sequence
 
 from .. import config, grok
 from ..recognizer import TemplateRecognizer
+from .spoken import compose_glosses
 
 
 @dataclass
@@ -62,3 +63,8 @@ def compose(glosses: Sequence[str], context: str = "") -> str:
     if context:
         user = f"Conversation so far:\n{context}\n\nGlosses: {user}"
     return grok.complete(COMPOSE_SYSTEM.format(lang=config.SIGN_LANGUAGE, spoken=config.SPOKEN_LANGUAGE), user)
+
+
+def compose_without_grok(glosses: Sequence[str]) -> str:
+    """Spoken English for any glosses, used when no xAI key is set."""
+    return compose_glosses(list(glosses))

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LandmarkTracker, type Frame } from "../lib/landmarks";
 import { SignSegmenter } from "../lib/segmenter";
-import { addTemplate, composeSentence, recogniseSign, sendToCall, snapshot, speak } from "../lib/api";
+import { addTemplate, recogniseSign, sendGlosses, snapshot, speak } from "../lib/api";
 
 const SENTENCE_PAUSE_MS = 1800; // no new sign for this long = sentence finished
 
@@ -31,15 +31,15 @@ export function SignerPanel() {
       const words = glossBuf.current;
       glossBuf.current = [];
       if (!words.length) return;
+      // Grok writes the sentence; the call agent speaks it to the caller.
+      setStatus("Translating…");
       try {
-        const { text } = await composeSentence(words);
+        const { text, source } = await sendGlosses(words);
         setSentence(text);
-        // Mazed agent speaks it on the call (via MCP). Local TTS is for demoing in the same room.
-        await sendToCall(text);
+        setStatus(source === "grok" ? "Sent to the call" : "Sent to the call (no Grok: word-by-word)");
         if (speakLocallyRef.current) new Audio(await speak(text)).play();
       } catch (e) {
-        setSentence(words.join(" "));
-        setStatus(e instanceof Error ? e.message : String(e));
+        setStatus(`Couldn't send: ${e}`);
       }
     };
 
@@ -107,7 +107,7 @@ export function SignerPanel() {
       </label>
       <label className="record">
         <input type="checkbox" checked={speakLocally} onChange={(e) => setSpeakLocally(e.target.checked)} /> Also speak
-        here (Grok TTS)
+        the sentence here (Grok TTS)
       </label>
     </section>
   );

@@ -45,15 +45,24 @@ export const addTemplate = (gloss: string, frames: Frame[]) =>
 export const getVocabulary = async () =>
   ((await (await fetch("/api/sign/vocabulary")).json()) as { glosses: string[] }).glosses;
 
-/** Gloss stream (e.g. ["ME", "COFFEE", "WANT"]) -> fluent sentence via Grok. */
+/** Preview only (no call): glosses -> English sentence via Grok. */
 export const composeSentence = (glosses: string[], context = "") =>
-  post<{ text: string }>("/api/compose", { glosses, context });
+  post<{ text: string; source: string }>("/api/compose", { glosses, context });
 
-/** Spoken/typed sentence -> sign tokens via Grok, constrained to our vocabulary. */
+/** Preview only (no call): English -> sign tokens via Grok. */
 export const textToSign = (text: string) => post<{ tokens: SignToken[] }>("/api/text-to-sign", { text });
 
-/** Send the signer's composed sentence to the call (the Mazed agent picks it up via MCP). */
-export const sendToCall = (text: string) => post<{ ok: boolean }>("/api/relay/from-signer", { text });
+/** The signer finished a sentence. Grok writes the English the call agent will speak. */
+export const sendGlosses = (glosses: string[]) =>
+  post<{ text: string; glosses: string[]; source: "grok" | "fallback" | "text" }>("/api/relay/from-signer", {
+    glosses,
+  });
+
+/** The caller said `text`. Grok turns it into signs; they also arrive on the relay stream. */
+export const sendCallerText = (text: string) => post<{ tokens: SignToken[] }>("/api/relay/to-signer", { text });
+
+/** Clear the conversation between demo runs. */
+export const resetRelay = () => post<{ ok: boolean }>("/api/relay/reset", {});
 
 export interface Health {
   ok: boolean;
@@ -77,10 +86,10 @@ export const getHealth = async () => {
 export const sendAsCaller = (text: string) => post<{ tokens: SignToken[] }>("/api/relay/to-signer", { text });
 
 export interface RelayMessage {
-  text: string;
+  text: string; // plain English: what the caller said, or what the signer meant
   direction: "to_signer" | "from_signer";
   ts: number;
-  payload: { tokens?: SignToken[] };
+  payload: { tokens?: SignToken[]; glosses?: string[]; source?: string };
 }
 
 /** Live feed of the conversation (caller lines arrive with sign tokens already attached). */

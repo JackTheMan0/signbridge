@@ -5,7 +5,7 @@ import {
   composeSentence,
   getHealth,
   sendAsCaller,
-  sendToCall,
+  sendGlosses,
   speak,
   subscribeRelay,
   textToSign,
@@ -128,11 +128,12 @@ export function TestBench() {
   };
 
   const pushSigner = async () => {
-    const text = sentence || glosses.trim();
-    if (!text) return;
+    const words = glosses.trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return;
     setComposeError("");
     try {
-      await sendToCall(text);
+      const { text } = await sendGlosses(words);
+      setSentence(text);
     } catch (e) {
       setComposeError(errText(e));
     }

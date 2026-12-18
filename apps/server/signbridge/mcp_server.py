@@ -1,14 +1,13 @@
-"""MCP server that lets a Mazed call agent (or Grok Build, or any MCP client) use SignBridge.
+"""MCP server: the fallback call path (docs/WORKFLOW.md) for a Mazed Canvas agent or any MCP client.
 
-Mazed has no public API/SDK (checked 2026-12-18) but its agents can call MCP servers
-(free plan: up to 2). So the Mazed agent is the voice on the call, and these tools are
-its bridge to the signer:
+The main path is Percept-1 on LiveKit (apps/call/), which calls the HTTP API directly.
+Either way Grok does the translating; the call agent only listens and speaks:
 
-  show_in_sign_language(text)  -> the signer sees the caller's words as signs
-  get_messages_from_signer()   -> what the signer signed, as sentences to speak aloud
+  show_in_sign_language(text)  -> pass the caller's words verbatim; the signer sees them as signs
+  get_messages_from_signer()   -> English sentences the signer meant; say each one aloud, verbatim
   conversation_so_far()        -> transcript, for context
 
-Run:   uv run python -m signbridge.mcp_server            (serves http://0.0.0.0:8001/mcp)
+Run:    uv run python -m signbridge.mcp_server            (serves http://0.0.0.0:8001/mcp)
 Expose: cloudflared tunnel --url http://localhost:8001   (Mazed needs a public https URL)
 Needs the main API running on SIGNBRIDGE_API (default http://localhost:8000).
 """
@@ -26,27 +25,28 @@ API = os.getenv("SIGNBRIDGE_API", "http://localhost:8000")
 mcp = MCPServer(
     "signbridge",
     instructions=(
-        "You are a sign-language interpreter on a call between a hearing caller and a Deaf "
-        "signer. Whenever the caller says something, call show_in_sign_language with it. "
-        "Regularly call get_messages_from_signer and say each returned sentence aloud, "
-        "word for word, in the first person (you are the signer's voice)."
+        "You are the voice of a Deaf signer on this call. SignBridge does all translation. "
+        "Whenever the caller speaks, call show_in_sign_language with their exact words. "
+        "Do not translate or paraphrase them. Call get_messages_from_signer often. Say each "
+        "returned sentence aloud, word for word, in the first person, in English. Do not add "
+        "anything of your own."
     ),
 )
 
 
 @mcp.tool()
 def show_in_sign_language(text: str) -> str:
-    """Show the caller's words to the Deaf signer as sign language on their screen."""
+    """Show the caller's words to the Deaf signer as signs. Pass exactly what the caller said."""
     r = httpx.post(f"{API}/api/relay/to-signer", json={"text": text}, timeout=30)
     r.raise_for_status()
     glosses = " ".join(t["gloss"] for t in r.json().get("tokens", []))
-    return f"Shown to signer as: {glosses or text}"
+    return f"Shown to the signer as: {glosses or text}"
 
 
 @mcp.tool()
 def get_messages_from_signer() -> list[str]:
-    """Sentences the signer has signed since the last call. Speak each one aloud, verbatim."""
-    r = httpx.get(f"{API}/api/relay/from-signer", timeout=10)
+    """Sentences the signer has signed since the last call. Say each one aloud, verbatim."""
+    r = httpx.get(f"{API}/api/relay/from-signer", params={"wait": 2}, timeout=10)
     r.raise_for_status()
     return [m["text"] for m in r.json()["messages"]]
 
