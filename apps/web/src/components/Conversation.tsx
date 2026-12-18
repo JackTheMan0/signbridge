@@ -22,7 +22,7 @@ export function Conversation({ log }: { log: RelayMessage[] }) {
           const glosses = caller ? m.payload.tokens?.map((t) => t.gloss) : m.payload.glosses;
           return (
             <li key={`${m.ts}-${m.direction}`} className={caller ? "line caller" : "line signer"}>
-              <span className="who">{caller ? "Caller" : "You"}</span>
+              <span className="who">{caller ? "Caller" : "Signer"}</span>
               <p className="words">{m.text}</p>
               {glosses?.length ? <p className="gloss-line">{glosses.join(" ")}</p> : null}
             </li>
