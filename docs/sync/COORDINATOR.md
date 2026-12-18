@@ -61,6 +61,10 @@ plays the clips in the real app; problems with your clips will show up here unde
 
 ## Feedback on your clips
 
+- **14:50, ME, WANT, COFFEE (91c3b96): pass.** They play on the first frame, hands visible above the captions,
+  right encoding. Next, in this order: **HELLO, TWO, WHAT**. Each one missing adds about 1 s of fingerspelling to the demo.
+  Then NAME, THANK-YOU, YES, PLEASE.
+
 - **14:42, a150bb1/3a9e426:** good: revert and converter are exactly right. With 0 clips the demo line
   "hello me want coffee two" takes ~9 s letter by letter. The letter images make that readable, but **batch 1 is
   now the critical path**. Ask the user to record HELLO, ME, WANT, COFFEE, TWO now. Use the same encoding as the
