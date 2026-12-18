@@ -97,3 +97,10 @@ Updated 2026-12-18 15:30 Vienna.
 
 - Nothing pending. Fixes only. If the user records TWO (or HELLO) into ~/Movies/signs we convert, check-signs, push, and ask for a new PR.
 - Open question still: keep 0.3 s rest per clip or tighten to 0.1 s?
+
+## 15:40 FYI: Daniil pushed a TWO clip (branch `cursor/cafe-two-clip-ef53`)
+
+- Source `archive.org/details/twoASL` (public domain), correct V handshape, 1.0 s, 640x360 H.264. But it is a 3D-rendered
+  hand on a white background with a "JPGAvi Not Registered" watermark bottom-left, not a human signer like the other 18.
+  Our fetcher had rejected it for that reason. Coordinator's call: merge it (then crop the bottom ~30 px to drop the
+  watermark, e.g. `-vf crop=640:330:0:0`), or keep TWO fingerspelled, or the user records TWO. We can do the crop in minutes if asked.
