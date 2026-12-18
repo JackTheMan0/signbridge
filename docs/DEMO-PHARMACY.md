@@ -11,7 +11,7 @@ shown.
 
 ## The conversation
 
-Sign language ASL, speech English. Signer = Daniil at the webcam. Caller = the pharmacist, on the
+Sign language ASL, speech English. Signer at the webcam. Caller = the pharmacist, on the
 LiveKit console with Percept-1.
 
 | # | Who | Signs or says | What the other side gets |
@@ -32,7 +32,7 @@ Sign each line, then lower the hands and wait. Each line is one sentence. Two id
 Talking point for line 4: drug names are fingerspelled in real ASL too, so this is correct
 behaviour, not a gap.
 
-## Daniil: new sign templates (2 takes each, like the café signs)
+## New sign templates to record (2 takes each, like the café signs)
 
 Already recorded and reused: `HELLO`, `ME`, `NO`, `YES`, `HOW-MUCH`, `THANK-YOU`, `BYE`.
 
@@ -51,7 +51,7 @@ becomes *"I need a medicine, please."*).
 
 After recording, check `curl localhost:8000/api/health`: `vocabulary` must list the new glosses.
 
-## sydodani: clips for the pharmacist's lines
+## Daniel Sydo: clips for the pharmacist's lines
 
 Without a clip a word is fingerspelled. That works, but it is slow for common words. In order of
 value:
@@ -62,7 +62,7 @@ value:
 
 Do **not** add a clip for `IBUPROFEN`. The fingerspelling is part of the demo.
 
-## Fallback injects (Jack's terminal)
+## Fallback injects (from a terminal)
 
 Same as the café runbook in [`DEMO.md`](DEMO.md), with the new lines:
 
@@ -81,11 +81,11 @@ If the call drops, open **Capture controls** and type the pharmacist's line.
 |---|---|---|
 | 0:00 | Julian | "If you're Deaf, you can't just call the pharmacy when you're sick. SignBridge lets you." |
 | 0:10 | Julian | "Left: the signer's camera. Right: a normal phone call. On the line is **Mazed Percept-1**, a voice agent on LiveKit." |
-| 0:15 | Daniil | Signs line 1. Percept says *"Hi! My head hurts."* |
+| 0:15 | Signer | Signs line 1. Percept says *"Hi! My head hurts."* |
 | 0:25 | Pharmacist | "Do you have a fever?" The terminal shows `show_in_sign_language`, the page plays the signs. |
-| 0:35 | Daniil | Signs line 3. Percept says *"I can't take an aspirin."* |
+| 0:35 | Signer | Signs line 3. Percept says *"I can't take an aspirin."* |
 | 0:45 | Pharmacist | "I have ibuprofen for you." The page fingerspells I-B-U-P-R-O-F-E-N. |
-| 0:55 | Daniil | `YES HOW-MUCH`, then `THANK-YOU BYE`. |
+| 0:55 | Signer | `YES HOW-MUCH`, then `THANK-YOU BYE`. |
 | 1:05 | Julian | "MediaPipe sees the hands in the browser. **Grok** turns signs into a sentence and English into sign order. **Percept-1** listens and speaks on the call. No video leaves the laptop." |
 | 1:20 | Julian | "A new sign needs **two recordings**. That is how we added the pharmacy signs this afternoon." |
 | 1:28 | Julian | "Built today with Grok Build." End. |
