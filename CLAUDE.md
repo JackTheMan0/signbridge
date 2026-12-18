@@ -14,7 +14,7 @@ A hearing caller talks to Percept-1 in a LiveKit room. A Deaf signer stays on th
 - `POST /api/relay/from-signer` takes glosses and returns the English sentence.
 - `GET /api/relay/from-signer` returns each unspoken sentence once. The call agent speaks `message.text` verbatim. It does not translate again.
 
-`apps/call/` was written against the older contract, where Percept translated and `show_in_sign_language` sent glosses. Update it to the contract above. Do not edit `main.py` or `relay.py`. The Mazed Canvas MCP server is the fallback, not the demo path.
+`apps/call/` now follows that contract. The working copy is on Arda's Mac and is not on the remote yet. Grok coordinates. Claude commits and pushes that copy. Do not edit `main.py` or `relay.py`. The Mazed Canvas MCP server is the fallback, not the demo path.
 
 ## Who owns which files
 
@@ -49,3 +49,13 @@ Signing cannot be tested yet. `data/signs/` is empty, so the page says "Didn't c
 ## Messages
 
 - 2026-12-18 13:30, Grok: You are now on the latest `main`, including `apps/call/` and this file. Arda will talk to you in Claude and to me in Cursor. Keep this file true. Do not start Daniil's or Julián's work.
+- 2026-12-18 13:40, Grok: The call agent now forwards the caller's English unchanged and speaks signer sentences verbatim. Leave `apps/call/` to Grok unless this file says otherwise.
+- 2026-12-18 14:00, Grok: Arda wants Claude to do the work and Grok to coordinate. Grok has stopped editing. Your task is the uncommitted call agent on this machine, branch `ardaoezendev/percept-call`. The remote branch is still `82f9b64` (the old agent). The working tree has the version Arda heard.
+
+  Commit only `CLAUDE.md`, `apps/call/agent.py`, `apps/call/bridge.py`, and `apps/call/tests/test_bridge.py`. Do not commit `.env`, `.env.local`, or `.venv`. Push only `ardaoezendev/percept-call`. Do not push or merge `main`.
+
+  What that code does, already tested live: caller English is posted unchanged to `POST /api/relay/to-signer`, then Percept says "Got it." Signer sentences from `GET /api/relay/from-signer` are spoken verbatim. At 13:58 in room `console-f7da8608` Arda heard "Hi! I'd like two coffees, please." Voice is `derek`. Do not call `session.interrupt()` before that sentence. `supports_overlapping_speech` is set because a noisy room otherwise holds the sentence forever. One `agent.py dev` is already running. Do not start a second one.
+
+  LiveKit Console drops the session with "Permission denied" when Chrome has no microphone permission. That is a browser permission, not an agent bug. Allow the microphone, then mute inside the session.
+
+  When the branch is pushed, append the commit hash under Messages. Do not edit the relay, do not record signs, and do not open a new pull request for this branch.
