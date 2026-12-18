@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LandmarkTracker, type Frame } from "../lib/landmarks";
 import { SignSegmenter } from "../lib/segmenter";
-import { addTemplate, recogniseSign, sendGlosses, snapshot, speak, subscribeRelay } from "../lib/api";
+import { addTemplate, recogniseSign, sendGlosses, snapshot, speak } from "../lib/api";
 
 const SENTENCE_PAUSE_MS = 1800; // no new sign for this long = sentence finished
 
@@ -23,21 +23,6 @@ export function SignerPanel() {
   const glossBuf = useRef<string[]>([]);
   const flushTimer = useRef<number | undefined>(undefined);
 
-  useEffect(
-    () =>
-      subscribeRelay((m) => {
-        if (m.direction !== "translation") return;
-        setSentence(m.text);
-        setStatus("Mazed translated");
-        if (speakLocallyRef.current) {
-          speak(m.text)
-            .then((url) => new Audio(url).play())
-            .catch(() => setStatus("Mazed translated. Local voice needs an xAI key."));
-        }
-      }),
-    [],
-  );
-
   useEffect(() => {
     let stop = false;
     const tracker = new LandmarkTracker();
@@ -46,10 +31,16 @@ export function SignerPanel() {
       const words = glossBuf.current;
       glossBuf.current = [];
       if (!words.length) return;
-      // Mazed translates the glosses and speaks the sentence on the call.
-      setSentence("");
-      setStatus("Sent to Mazed for translation…");
-      await sendGlosses(words);
+      // Grok writes the sentence; the call agent speaks it to the caller.
+      setStatus("Translating…");
+      try {
+        const { text, source } = await sendGlosses(words);
+        setSentence(text);
+        setStatus(source === "grok" ? "Sent to the call" : "Sent to the call (no Grok: word-by-word)");
+        if (speakLocallyRef.current) new Audio(await speak(text)).play();
+      } catch (e) {
+        setStatus(`Couldn't send: ${e}`);
+      }
     };
 
     const segmenter = new SignSegmenter(async (frames: Frame[]) => {
@@ -115,8 +106,8 @@ export function SignerPanel() {
         <input value={recordLabel} onChange={(e) => setRecordLabel(e.target.value)} placeholder="e.g. HELLO (empty = recognise)" />
       </label>
       <label className="record">
-        <input type="checkbox" checked={speakLocally} onChange={(e) => setSpeakLocally(e.target.checked)} /> Also play
-        Mazed's sentence here
+        <input type="checkbox" checked={speakLocally} onChange={(e) => setSpeakLocally(e.target.checked)} /> Also speak
+        the sentence here (Grok TTS)
       </label>
     </section>
   );

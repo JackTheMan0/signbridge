@@ -34,19 +34,30 @@ export const addTemplate = (gloss: string, frames: Frame[]) =>
 export const getVocabulary = async () =>
   ((await (await fetch("/api/sign/vocabulary")).json()) as { glosses: string[] }).glosses;
 
-/** Hand glosses to Mazed. Mazed translates them into the sentence it speaks on the call. */
-export const sendGlosses = (glosses: string[]) =>
-  post<{ ok: boolean }>("/api/relay/from-signer", { text: glosses.join(" ") });
+/** Preview only (no call): glosses -> English sentence via Grok. */
+export const composeSentence = (glosses: string[], context = "") =>
+  post<{ text: string; source: string }>("/api/compose", { glosses, context });
 
-/** Hand a spoken line to Mazed. Mazed translates it into signs and pushes them back. */
-export const sendForTranslation = (text: string) =>
-  post<{ ok: boolean }>("/api/relay/awaiting-translation", { text });
+/** Preview only (no call): English -> sign tokens via Grok. */
+export const textToSign = (text: string) => post<{ tokens: SignToken[] }>("/api/text-to-sign", { text });
+
+/** The signer finished a sentence. Grok writes the English the call agent will speak. */
+export const sendGlosses = (glosses: string[]) =>
+  post<{ text: string; glosses: string[]; source: "grok" | "fallback" | "text" }>("/api/relay/from-signer", {
+    glosses,
+  });
+
+/** The caller said `text`. Grok turns it into signs; they also arrive on the relay stream. */
+export const sendCallerText = (text: string) => post<{ tokens: SignToken[] }>("/api/relay/to-signer", { text });
+
+/** Clear the conversation between demo runs. */
+export const resetRelay = () => post<{ ok: boolean }>("/api/relay/reset", {});
 
 export interface RelayMessage {
-  text: string;
-  direction: "to_signer" | "from_signer" | "translation";
+  text: string; // plain English: what the caller said, or what the signer meant
+  direction: "to_signer" | "from_signer";
   ts: number;
-  payload: { tokens?: SignToken[] };
+  payload: { tokens?: SignToken[]; glosses?: string[]; source?: string };
 }
 
 /** Live feed of the conversation (caller lines arrive with sign tokens already attached). */
