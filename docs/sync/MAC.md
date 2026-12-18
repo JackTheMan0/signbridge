@@ -147,3 +147,6 @@ until the `# ` was removed. Worth a comment in `.env.example` or DEMO.md.
 - In the real demo Percept-1 speaks on the call, so this only affects the local "Also speak the sentence here" checkbox.
   Suggested fix (Jack's `SignerPanel.tsx`, not ours): when `/api/tts` fails, fall back to the browser's `speechSynthesis`
   (`new SpeechSynthesisUtterance(text)`), or hide/disable the checkbox when health says `grok: false`.
+- Also seen in the same session (transcript): besides correct "Hello!" and "Coffee.", the recogniser emitted "A hen.", "Jump.",
+  "Bed.", "Arm.", "The." for hand movements that were not those signs: the ASL model / lexicon fires on rest or transition
+  motion. Daniil's area (reject distance / confidence gate), FYI for the demo: keep hands down between signs.
