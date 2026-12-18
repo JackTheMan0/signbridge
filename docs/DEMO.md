@@ -63,8 +63,8 @@ curl -X POST localhost:8000/api/relay/reset -H 'content-type: application/json' 
 
 > One coffee, please.
 
-The signer's page should play the signs for that sentence. Percept-1 should say nothing else. It
-must not reply as the café or describe a signer.
+The signer's page should play the signs for that sentence. Percept-1 should say "Got it." and
+nothing else. It must not stay silent, reply as the café or describe a signer.
 
 Then say:
 
@@ -92,7 +92,8 @@ hear the same sentence.
 ## What a good run looks like
 
 - The caller's words arrive on the signer's page as signs, unchanged in meaning.
-- Percept-1 speaks only sentences the signer produced, word for word, and nothing on its own.
+- Percept-1 says "Got it." after each caller line, and otherwise speaks only sentences the signer
+  produced, word for word.
 - Each signer sentence is spoken once.
 - `GET /api/relay/transcript` shows alternating `Caller:` and `Signer:` lines.
 
