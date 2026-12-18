@@ -25,8 +25,8 @@ export function SpeakerPanel({ tokens, sentence, speaker, pending, error, onSend
   const [micError, setMicError] = useState<string>();
   const rec = useRef<SR | null>(null);
 
-  // The dark player shows only while the caller's words are being signed. In between, a small
-  // card says who is on the other end, so the page is not a black box waiting for speech.
+  // The player shows only while the caller's words are being signed. In between, the caller's
+  // column collapses and the signer's camera takes the room (see "Caller standby" in styles.css).
   const [doneWith, setDoneWith] = useState<SignToken[]>();
   const hold = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(hold.current), [tokens]);
@@ -60,19 +60,6 @@ export function SpeakerPanel({ tokens, sentence, speaker, pending, error, onSend
 
   return (
     <section className={active ? "tile caller-tile" : "tile caller-tile standby"} aria-label="The caller, in signs">
-      {!active && (
-        <div className="caller-card" role="status">
-          <span className="caller-card-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
-            </svg>
-          </span>
-          <span>
-            <b>Hearing caller · English</b>
-            <span className="caller-card-note">{pending ? "Translating into signs…" : "Their words appear here in sign language."}</span>
-          </span>
-        </div>
-      )}
       <SignPlayer tokens={tokens} sentence={sentence} speaker={speaker} onFinished={finished} />
       <form
         className="composer"
