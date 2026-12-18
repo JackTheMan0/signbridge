@@ -28,6 +28,9 @@ TEMPLATE_DIR = Path(os.getenv("TEMPLATE_DIR", ROOT / "data" / "signs" / SIGN_LAN
 SIGN_CLIP_DIR = Path(os.getenv("SIGN_CLIP_DIR", ROOT / "apps" / "web" / "public" / "signs"))
 
 # DTW distance above which the template recogniser gives up and asks Grok vision.
-REJECT_DISTANCE = float(os.getenv("REJECT_DISTANCE", "1.5"))
+# 0.873 sits between same-gloss and other-gloss distances on the café templates
+# (see signbridge.recognizer.eval). Same-gloss pairs there are a time subsample
+# of one public clip, so a second signer may need this raised.
+REJECT_DISTANCE = float(os.getenv("REJECT_DISTANCE", "0.873"))
 
 MAZED_API_KEY = os.getenv("MAZED_API_KEY", "")
