@@ -111,7 +111,7 @@ hear the same sentence.
 
 Two people: the **presenter** at the SignBridge laptop (the signer's screen), and the **caller** on
 the LiveKit console with a headset or laptop speaker the room can hear. Sign language is **ASL**, speech is
-**English**. The page opens on the **Test bench** tab. Click **Live camera** first, then put the signer's page in fullscreen: double-click the sign player or press ⛶.
+**English**. The page opens on **Live call**: the signer's camera tile on the left, the caller's words as signs on the right, and one shared conversation. Keep **Capture controls** closed on stage; open it only for Record mode or the typed fallback. Put the sign player in fullscreen if you like: double-click it or press ⛶.
 
 | Time | Who | Does or says |
 |---|---|---|
@@ -131,17 +131,19 @@ the LiveKit console with a headset or laptop speaker the room can hear. Sign lan
 
 - **Sign not recognised** (left panel says "Didn't catch that sign"): from a second terminal, send the line with
   `curl -X POST localhost:8000/api/relay/from-signer -H 'content-type: application/json' -d '{"glosses":["HELLO","ME","WANT","COFFEE","TWO"]}'`.
-- **Call drops or Percept-1 is silent:** the caller's line is typed into the right panel instead ("Sure, what name?"),
-  then press **Sign it**. The signer's side works the same.
+- **Call drops or Percept-1 is silent:** click **Capture controls** (top), type the caller's line into
+  "Type what the caller says" ("Sure, what name?") and press **Show in signs**. The signer's side works the same.
 - **Grok slow or no key:** nothing to do. Without Grok, glosses still become a plain English sentence and
   English still becomes signs word by word.
 - **A clip doesn't load:** the player fingerspells that word by itself after a moment.
+- **Don't switch to Test bench during the demo:** coming back to Live call replays the last caller sentence
+  from the start. If it happens, just let it finish, or press **Clear conversation**.
 - **Webcam black:** close other apps using the camera and reload. On Windows only one app can use it at a time.
 
 ## Rehearsal checklist
 
 1. Reset between runs (`curl -X POST localhost:8000/api/relay/reset -H 'content-type: application/json' -d '{}'`)
-   and press **Reset** on the right panel.
+   and press **Clear conversation** at the top of the page.
 2. Run the script twice with a stopwatch. Cut lines if it runs over 2:00.
 3. Check the projector: captions readable from the back row in fullscreen, hands not covered, sound audible.
    Press Esc once to confirm it leaves fullscreen.
