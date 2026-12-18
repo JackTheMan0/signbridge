@@ -57,12 +57,17 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
   const isClip = (t: SignToken | undefined) => !!t && !t.fingerspell && !failed.has(t.gloss);
   const tok = tokens[i];
   const playingClip = isClip(tok);
+  const finished = tokens.length > 0 && i >= tokens.length;
+  // The token on screen: the current one, or the last one held when the sentence has finished,
+  // so the player shows the final frame or letter instead of going black.
+  const shownIdx = finished ? tokens.length - 1 : i;
+  const shownClip = isClip(tokens[shownIdx]);
   const advanceFrom = (j: number) => setI((n) => (n === j ? n + 1 : n));
 
   // Slot s holds the first clip at or after the current token whose index has parity s:
   // the clip playing now in one slot, the next clip preloading in the other.
   const slotGloss = (s: number) => {
-    for (let j = i; j < tokens.length; j++) if (j % 2 === s && isClip(tokens[j])) return tokens[j].gloss;
+    for (let j = shownIdx; j < tokens.length; j++) if (j % 2 === s && isClip(tokens[j])) return tokens[j].gloss;
     return undefined;
   };
 
@@ -97,10 +102,10 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, tokens, playingClip]);
 
-  const finished = tokens.length > 0 && i >= tokens.length;
   const who: Speaker = speaker ?? (tok ? "caller" : "idle");
   const letters = tok && !playingClip ? lettersOf(tok.gloss) : [];
-  const letter = letters[Math.min(k, letters.length - 1)];
+  const shownLetters = tokens[shownIdx] && !shownClip ? lettersOf(tokens[shownIdx].gloss) : [];
+  const letter = shownLetters[finished ? shownLetters.length - 1 : Math.min(k, shownLetters.length - 1)];
 
   return (
     <div className={`sign-player ${who}`}>
@@ -111,7 +116,7 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
             <video
               key={s}
               ref={ref}
-              className={playingClip && i % 2 === s && gloss && loaded[s] === gloss ? "on" : undefined}
+              className={shownClip && shownIdx % 2 === s && gloss && loaded[s] === gloss ? "on" : undefined}
               src={gloss ? clipUrl(gloss) : undefined}
               data-gloss={gloss}
               preload="auto"
@@ -129,7 +134,7 @@ export function SignPlayer({ tokens, sentence, speaker }: Props) {
         })}
 
         {letter && (
-          <div className="hand" key={`${i}-${k}`}>
+          <div className="hand" key={`${shownIdx}-${k}`}>
             {letterImages.get(letter) ? <div className="letter-tag">{letter}</div> : <div className="letter">{letter}</div>}
             {letterImages.get(letter) !== false && (
               <img
