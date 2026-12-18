@@ -171,3 +171,8 @@ until the `# ` was removed. Worth a comment in `.env.example` or DEMO.md.
 - Call agent: `apps/call/agent.py dev` from the main checkout is running on this Mac with the user's Mazed + LiveKit keys
   (SIGNBRIDGE_API=:8000, agent name empty). It registered (region Germany 2) and immediately got a job for a `recall-…` room:
   someone's Recall/Meet bot dispatches into the same LiveKit project. If another agent.py is running elsewhere, there are two consumers.
+
+## 16:55: PR #37 merged
+
+- "Crop the watermark off TWO.mp4" is PR #37, merged by the user into `main`. `sydodani-code/mac` == `main` again. All 19 clips
+  on main are now watermark-free. No further Mac changes planned; only the demo check with the call agent until 18:00.
