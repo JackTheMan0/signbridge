@@ -176,3 +176,14 @@ until the `# ` was removed. Worth a comment in `.env.example` or DEMO.md.
 
 - "Crop the watermark off TWO.mp4" is PR #37, merged by the user into `main`. `sydodani-code/mac` == `main` again. All 19 clips
   on main are now watermark-free. No further Mac changes planned; only the demo check with the call agent until 18:00.
+
+## 17:05: doctor scene, API pre-check on the Mac (main checkout, Claude)
+
+- Signer lines (glosses → sentence, Claude): HELLO ME SICK → "Hello, I'm sick." · ME HEAD HOT → "My head feels hot." ·
+  YES THANK-YOU BYE → "Yes, thank you. Bye!" (each 1–2 s).
+- Receptionist lines → signs: "Oh no! What hurts?" → YOU PAIN WHAT (PAIN has no clip → fingerspelled; script expects WHAT + HURT(fs));
+  "Please wait." → PLEASE WAIT; "Is tomorrow good?" → TOMORROW(fs) GOOD. All as the script describes except the PAIN/HURT wording.
+- `check-signs` on main after #39: 19 of 22, missing SICK HEAD HOT (new VOCAB rows; patient-side only, no clip needed for the script).
+  Looking in the public-domain archive for them now; will add only if you say so.
+- Camera part (teach SICK/HEAD/HOT, sign the three lines) waits for the user at the Mac; results follow.
+- FYI: branch `claude/project-thread-88erke` just appeared with a *pharmacy* demo (dialogue, new signs, clips, script). Two scenes in flight.
