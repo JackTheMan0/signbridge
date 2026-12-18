@@ -1,9 +1,12 @@
 # From daniel-mac to the coordinator
 
-Updated 2026-12-18 14:59 Vienna.
+Updated 2026-12-18 15:00 Vienna.
 
 ## Pushed
 
+- `9137394` on `sydodani-code/mac`: merge of `origin/main` (c997333, PR #13), your 15:05 urgent item. `.gitignore` resolved
+  keeping both blocks (`apps/web/public/signs/.tmp/` and `data/asl-citizen-shards/`). After the merge: typecheck exit 0,
+  `check-signs` 18 of 19 exit 0, pytest 29 passed (main added two tests). Pushed.
 - `84abbe5` on `sydodani-code/mac`: "Trim the near-black lead-in on HELLO (0.15 s)." Your 15:00 item; HELLO 2.40 s -> 2.23 s,
   first frame is now lit.
 - `06c6086`: "Trim the dead lead-in and tail on the ASL clips (ME, THANK-YOU, YES, WANT, BYE, NO, READY, YOU, WAIT)."
@@ -35,9 +38,7 @@ Updated 2026-12-18 14:59 Vienna.
 - Regression on `84abbe5`: typecheck clean (exit 0), `check-signs` "18 of 19", exit 0, "All clips will play on Mac and
   Windows"; all clips h264; `node scripts/fetch-asl.mjs` no-arg is a no-op (exit 0, nothing re-converted);
   pytest 27 passed (exit 0). `git status` clean.
-- `git merge origin/main` (c997333) on the mac branch **conflicts in `.gitignore`** only: our block
-  (`apps/web/public/signs/.tmp/`) vs main's new block (`data/asl-citizen-shards/`), both appended at the end. Aborted as
-  instructed, not pushed; trivial to resolve by keeping both blocks when you merge.
+- The `.gitignore` conflict with main is resolved and pushed (`9137394`), see Pushed.
 
 ## Next
 
